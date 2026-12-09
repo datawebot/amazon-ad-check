@@ -123,7 +123,7 @@ function fieldError(id, msg){ const el = $(id); el.textContent = msg || ''; el.h
 let liveOk = true;
 fetch('/api/status').then(r => r.json()).then(s => {
   liveOk = !!s.key; $('#keynote').hidden = liveOk; $('#run').disabled = !liveOk; $('#suggestbtn').disabled = !liveOk;
-}).catch(() => { liveOk = false; $('#keynote').hidden = false; $('#keynote').textContent = 'The local server is not answering. Start it with: python3 prototype/server.py'; $('#run').disabled = true; $('#suggestbtn').disabled = true; });
+}).catch(() => { liveOk = false; $('#keynote').hidden = false; $('#keynote').textContent = 'The local server is not answering. Start it with: bun start'; $('#run').disabled = true; $('#suggestbtn').disabled = true; });
 
 /* ---------- keyword ideas from Amazon's search box */
 const suggBtn = $('#suggestbtn'), sugg = $('#sugg');

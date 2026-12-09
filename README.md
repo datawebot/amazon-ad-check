@@ -30,7 +30,7 @@ It answers two questions per keyword:
 
 ## How it decides
 
-Every product goes through the same written rules, in `prototype/mvp_engine.py`. There is no machine learning, and nothing is tuned to one brand.
+Every product goes through the same written rules, in `src/rules.ts`. There is no machine learning, and nothing is tuned to one brand.
 
 **Winners**
 - The 10 first free listings on page 1.
@@ -60,9 +60,13 @@ Every product goes through the same written rules, in `prototype/mvp_engine.py`.
 
 ## Run it locally
 
-You need Python 3.9 or newer and nothing else to install. It uses only the standard library.
+You need [Bun](https://bun.sh) 1.4.5 or newer. The same server also runs on Node.js 26.14 (the current LTS) or newer.
 
-1. Give it your Datawebot API key, using **one** of these:
+1. Install the packages:
+   ```bash
+   bun install
+   ```
+2. Give it your Datawebot API key, using **one** of these:
    - an environment variable:
      ```bash
      export DATAWEBOT_API_KEY=...
@@ -71,11 +75,12 @@ You need Python 3.9 or newer and nothing else to install. It uses only the stand
      ```bash
      mkdir -p ~/.datawebot && pbpaste > ~/.datawebot/preadcheck.key && chmod 600 ~/.datawebot/preadcheck.key
      ```
-2. Start the local server:
+3. Start the local server:
    ```bash
-   python3 prototype/server.py 8766
+   bun start
    ```
-3. Open <http://localhost:8766/prototype/app-live.html>, paste a product link or ASIN, add 1 to 3 keywords, and click **Run check**.
+   It uses port 8766. For another port, run `bun src/server.ts 8770`. On Node.js, run `npm install` once, then `node src/node.ts 8766`.
+4. Open <http://localhost:8766/>, paste a product link or ASIN, add 1 to 3 keywords, and click **Run check**.
 
 The server listens on `127.0.0.1` only. Each key is sent only in the `Authorization` header to its own service: the Datawebot key to `api.datawebot.com`, the optional OpenRouter key to `openrouter.ai`. Keys are never printed, never written into results, and never sent to the page. `.gitignore` blocks `.env` and `*.key` files.
 
@@ -134,18 +139,27 @@ The rules still decide the action. The model only writes the draft, from the fac
 
 **Without a key**, the check runs as normal and leaves the draft out. Drafts are billed to your OpenRouter account. To turn them off even with a key:
 ```bash
-PREADCHECK_AI=0 python3 prototype/server.py 8766
+PREADCHECK_AI=0 bun start
 ```
 
 ## Files
 
 | Path | What it is |
 |---|---|
-| `prototype/server.py` | Local HTTP server: serves the page and runs checks |
-| `prototype/mvp_engine.py` | Fetch, rules, decision, the optional OpenRouter AI draft, and HTML for views A, B, C |
-| `prototype/engine.py` | Datawebot API client and key loading |
-| `prototype/app-live.html` | The app page: form, progress, results |
-| `prototype/mvp.css` | Styles |
+| `src/app.ts` | [Hono](https://hono.dev) app: serves the page, the saved checks and live checks |
+| `src/server.ts` | Starts the app on Bun (`bun start`) |
+| `src/node.ts` | Starts the same app on Node.js |
+| `src/check.ts` | One check: fetch, rules, result; the last live check replay |
+| `src/rules.ts` | The written rules, the decision and the words on the page |
+| `src/fetchers.ts` | Live and saved Datawebot reads, and the re-read rules |
+| `src/datawebot.ts` | Datawebot API client and key loading |
+| `src/suggest.ts` | Keyword ideas from Amazon's public search box |
+| `src/ai.ts` | The optional OpenRouter AI draft |
+| `src/render.ts` | HTML for views A, B, C |
+| `src/py.ts` | Number and date formatting, kept identical to the first (Python) version |
+| `public/index.html` | The app page: form, progress, results |
+| `public/mvp.css` | Styles |
+| `test/` | `bun test`: the saved checks still render exactly as the Python version did |
 
 ## Limits
 

@@ -18,9 +18,7 @@ data/runs-mvp/*
 data/runs-mvp/B0B6KQMXHS/*
 !data/runs-mvp/B0B6KQMXHS/20261203T063601_live/
 
-# Python and OS clutter
-__pycache__/
-*.pyc
-.venv/
-venv/
+# Packages and OS clutter
+node_modules/
+package-lock.json
 .DS_Store
