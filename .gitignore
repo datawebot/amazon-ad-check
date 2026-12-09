@@ -1,0 +1,18 @@
+# Secrets: never commit keys or tokens. The app reads DATAWEBOT_API_KEY or ~/.datawebot/preadcheck.key.
+.env
+.env.*
+*.key
+*.pem
+*secret*
+*token*
+credentials*
+
+# Saved Datawebot reads from live checks
+data/
+
+# Python and OS clutter
+__pycache__/
+*.pyc
+.venv/
+venv/
+.DS_Store

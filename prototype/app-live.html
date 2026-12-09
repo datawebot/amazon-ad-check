@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pre-Ad Check</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mvp.css?v=1350">
+</head>
+<body>
+<header class="appbar"><div class="in">
+  <div class="logo"><i>P</i>Pre-Ad Check</div>
+  <span class="daytag">Day 1 check</span>
+  <span class="spacer"></span>
+  <button class="ghost" id="newcheck" type="button" hidden>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New check</button>
+</div></header>
+
+<main class="wrap">
+  <section id="start" class="start">
+    <div class="hero">
+      <div class="eyebrow">Before you pay for ads, check where you stand</div>
+      <h1>One product, up to three Amazon searches, one action each</h1>
+      <p>We read the live search page and the top free listings, compare your page with them, and tell you where paying for ads makes sense.</p>
+    </div>
+    <form id="form" class="formcard" novalidate>
+      <label class="lbl" for="url">Product link or ASIN (Amazon US)</label>
+      <div class="inp">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="url" name="url" placeholder="https://www.amazon.com/dp/B0B6KQMXHS" autocomplete="off" spellcheck="false" aria-describedby="url-err">
+      </div>
+      <p class="err" id="url-err" hidden></p>
+      <fieldset>
+        <legend class="lbl">Keywords (1 to 3)</legend>
+        <div class="kwrow">
+          <input class="kw" aria-label="Keyword 1" placeholder="Your brand name">
+          <input class="kw" aria-label="Keyword 2" placeholder="A generic search">
+          <input class="kw" aria-label="Keyword 3" placeholder="A rival’s brand name">
+        </div>
+        <p class="hint">A good mix: your brand name, a search shoppers use for the product, and a rival’s name.</p>
+        <div class="kwtools">
+          <button class="ghost sm" type="button" id="suggestbtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>Suggest keywords</button>
+          <span class="hint">From Amazon’s search box, no login needed · 1 credit, reused by the check</span>
+        </div>
+        <div class="sugg" id="sugg" hidden aria-live="polite"></div>
+        <p class="err" id="kw-err" hidden></p>
+      </fieldset>
+      <div class="formfoot">
+        <span class="est" id="est">Up to <b>46 credits</b> · usually 2–5 minutes</span>
+        <button class="btn" type="submit" id="run">Run check</button>
+      </div>
+    </form>
+    <p class="keynote" id="keynote" hidden>No Datawebot key on this computer, so live checks are off. The saved checks below still work.</p>
+    <div class="saved">
+      <span class="mut">Or open a saved check (no credits):</span>
+      <button class="chipbtn" type="button" data-saved="hydromate">HydroMATE · 2 Dec</button>
+      <button class="chipbtn" type="button" data-saved="cetaphil">Cetaphil · 1 Dec</button>
+      <button class="chipbtn" type="button" id="lastbtn" hidden>Last live check</button>
+    </div>
+  </section>
+
+  <section id="progress" class="prog" hidden aria-live="polite">
+    <div><div class="eyebrow">Checking now</div><h2 id="ptitle">Checking your product</h2><p class="sub" id="psub"></p></div>
+    <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="2" id="pbar"><i></i></div>
+    <ol class="phases" id="phases">
+      <li data-p="1"><span class="dot"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>Read your page and search Amazon US</li>
+      <li data-p="2"><span class="dot"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span>Read the winners’ pages <span id="wcount"></span></span></li>
+      <li data-p="3"><span class="dot"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>Compare and decide, keyword by keyword</li>
+    </ol>
+    <ol class="log" id="log"></ol>
+    <div class="progfoot"><span id="elapsed">0:00</span><span>Failed reads are not charged</span></div>
+  </section>
+
+  <div class="errbox" id="errbox" hidden><p id="errmsg"></p><button class="ghost" type="button" id="errback">Back to the form</button></div>
+
+  <section id="result" hidden></section>
+</main>
+
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const screens = {start: $('#start'), progress: $('#progress'), result: $('#result'), error: $('#errbox')};
+function show(name){ Object.entries(screens).forEach(([k, el]) => el.hidden = k !== name); $('#newcheck').hidden = name !== 'result'; window.scrollTo({top: 0}); }
+
+/* ---------- result views: tabs and hash routing (#a, #b, #c-<keyword id>) */
+function route(){
+  if (screens.result.hidden) return;
+  const h = (location.hash || '#a').slice(1);
+  const v = h.startsWith('c') ? 'c' : (['a','b'].includes(h) ? h : 'a');
+  $$('.vtab').forEach(t => t.setAttribute('aria-selected', t.dataset.v === v));
+  ['a','b','c'].forEach(x => { const el = document.getElementById('view-' + x); if (el) el.hidden = x !== v; });
+  if (v === 'c') {
+    const first = $('.cpanel'); const k = h.length > 2 ? h.slice(2) : (first ? first.dataset.k : '');
+    $$('.cpanel').forEach(p => p.hidden = p.dataset.k !== k);
+    $$('.kwtab').forEach(t => t.setAttribute('aria-selected', t.dataset.k === k));
+  }
+  window.scrollTo({top: 0, behavior: 'instant'});
+}
+function showResult(html){
+  screens.result.innerHTML = html; show('result');
+  $$('.vtab').forEach(t => t.addEventListener('click', () => {
+    const first = $('.cpanel'); location.hash = t.dataset.v === 'c' ? 'c-' + (first ? first.dataset.k : '') : t.dataset.v; }));
+  const boxes = $$('[data-task]');
+  const count = () => { const el = $('.taskcount'); if (el) el.textContent = boxes.filter(b => b.checked).length + ' of ' + boxes.length + ' done'; };
+  boxes.forEach(b => { b.checked = store.get('pac-' + b.dataset.task) === '1'; b.addEventListener('change', () => { store.set('pac-' + b.dataset.task, b.checked ? '1' : '0'); count(); }); });
+  count();
+  if (!/^#(a|b|c)/.test(location.hash)) history.replaceState(null, '', '#a');
+  route();
+}
+addEventListener('hashchange', route);
+
+/* ---------- form */
+const kwInputs = $$('.kw');
+function keywords(){ return kwInputs.map(i => i.value.trim()).filter(Boolean); }
+function estimate(){
+  const n = Math.max(1, keywords().length);
+  $('#est').innerHTML = 'Up to <b>' + (1 + 15 * n) + ' credits</b> · usually 2–5 minutes';
+}
+kwInputs.forEach(i => i.addEventListener('input', estimate));
+function fieldError(id, msg){ const el = $(id); el.textContent = msg || ''; el.hidden = !msg; }
+
+let liveOk = true;
+fetch('/api/status').then(r => r.json()).then(s => {
+  liveOk = !!s.key; $('#keynote').hidden = liveOk; $('#run').disabled = !liveOk; $('#suggestbtn').disabled = !liveOk;
+}).catch(() => { liveOk = false; $('#keynote').hidden = false; $('#keynote').textContent = 'The local server is not answering. Start it with: python3 prototype/server.py'; $('#run').disabled = true; $('#suggestbtn').disabled = true; });
+
+/* ---------- keyword ideas from Amazon's search box */
+const suggBtn = $('#suggestbtn'), sugg = $('#sugg');
+function syncChips(){ const cur = keywords().map(k => k.toLowerCase()); $$('.schip').forEach(c => c.setAttribute('aria-pressed', cur.includes(c.dataset.kw))); }
+kwInputs.forEach(i => i.addEventListener('input', syncChips));
+$('#url').addEventListener('input', () => { sugg.hidden = true; });
+function toggleKw(k){
+  const have = kwInputs.find(x => x.value.trim().toLowerCase() === k);
+  if (have) have.value = '';
+  else { const empty = kwInputs.find(x => !x.value.trim());
+         if (empty) empty.value = k;
+         else { const last = kwInputs[kwInputs.length - 1]; const was = last.value.trim(); last.value = k;   // all 3 full: swap the last one
+                const n = $('#sugg .snote'); if (n) n.dataset.swap = 'Swapped “' + was + '” for “' + k + '” (up to 3 keywords).'; } }
+  fieldError('#kw-err', ''); estimate(); syncChips();
+  const note = $('#sugg .snote'); if (note && note.dataset.swap) { note.textContent = note.dataset.swap; delete note.dataset.swap; }
+}
+const TYPE_HINT = {own: 'shoppers who already want you', root: 'short, broad searches', longtail: 'specific searches, fewer shoppers', rival: 'a word in front, usually another brand'};
+function renderSugg(j){
+  sugg.innerHTML = '';
+  if (j.mix && j.mix.length) {
+    const top = document.createElement('div'); top.className = 'smix';
+    const t = document.createElement('span'); t.textContent = 'Start with one of each: your brand, a broad term, and another brand or a specific term.';
+    const m = document.createElement('button'); m.type = 'button'; m.className = 'ghost sm'; m.textContent = 'Pick a mix';
+    m.addEventListener('click', () => { kwInputs.forEach((inp, i) => inp.value = j.mix[i] || ''); fieldError('#kw-err', ''); estimate(); syncChips(); });
+    top.append(t, m); sugg.appendChild(top);
+  }
+  j.groups.forEach(g => {
+    const d = document.createElement('div'); d.className = 'sgroup ' + g.type;
+    const h = document.createElement('h4'); h.append(g.label + ' · ');
+    const b = document.createElement('b'); b.textContent = TYPE_HINT[g.type] || ''; h.append(b);
+    const wrap = document.createElement('div'); wrap.className = 'schips';
+    g.items.forEach(k => { const c = document.createElement('button'); c.type = 'button'; c.className = 'schip'; c.dataset.kw = k; c.textContent = k;
+      c.addEventListener('click', () => toggleKw(k)); wrap.appendChild(c); });
+    d.append(h, wrap); sugg.appendChild(d);
+  });
+  const n = document.createElement('p'); n.className = 'snote';
+  n.textContent = 'What shoppers type into Amazon’s search box (Amazon US, public, no login). Not Amazon Ads’ own list, and no search volume. Tap up to 3.'
+    + (j.credits ? ' Used 1 credit to read ' + j.brand + '’s page; the check reuses it.' : '');
+  sugg.appendChild(n); sugg.hidden = false; syncChips();
+}
+suggBtn.addEventListener('click', async () => {
+  const url = $('#url').value.trim();
+  if (!url) { fieldError('#url-err', 'Paste the product link first, then ask for keyword ideas.'); $('#url').focus(); return; }
+  fieldError('#url-err', ''); fieldError('#kw-err', '');
+  const label = suggBtn.innerHTML; suggBtn.disabled = true; suggBtn.textContent = 'Reading your product…';
+  try {
+    const r = await fetch('/api/mvp/suggest?url=' + encodeURIComponent(url)); const j = await r.json();
+    if (!r.ok) { if (j.field === 'url') fieldError('#url-err', j.error); else fieldError('#kw-err', j.error); return; }
+    renderSugg(j);
+  } catch (e) { fieldError('#kw-err', 'The local server is not answering.'); }
+  finally { suggBtn.innerHTML = label; suggBtn.disabled = !liveOk; }
+});
+
+fetch('/api/mvp/last').then(r => r.ok ? r.json() : null).then(j => {
+  if (!j) return;
+  const b = $('#lastbtn'); b.hidden = false; b.textContent = 'Last live check · ' + j.when;
+  b.onclick = () => showResult(j.html);
+  if (!$('#url').value) { $('#url').value = j.url; j.keywords.forEach((k, i) => { if (kwInputs[i]) kwInputs[i].value = k; }); estimate(); }
+  if (/^#(a|b|c)/.test(location.hash)) showResult(j.html);
+}).catch(() => {});
+
+$$('[data-saved]').forEach(b => b.addEventListener('click', async () => {
+  b.disabled = true;
+  try { const r = await fetch('/api/mvp/saved?name=' + b.dataset.saved); const j = await r.json();
+        if (!r.ok) throw new Error(j.error || 'Could not open the saved check'); showResult(j.html); }
+  catch (e) { $('#errmsg').textContent = e.message; show('error'); }
+  b.disabled = false;
+}));
+
+$('#form').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const url = $('#url').value.trim(), kws = keywords();
+  fieldError('#url-err', url ? '' : 'Paste an amazon.com product link or an ASIN.');
+  fieldError('#kw-err', kws.length ? '' : 'Add at least one keyword.');
+  if (!url || !kws.length) return;
+  $('#run').disabled = true;
+  try {
+    const r = await fetch('/api/mvp/check', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({url, keywords: kws})});
+    const j = await r.json();
+    if (!r.ok) { if (j.field === 'url') fieldError('#url-err', j.error); else if (j.field === 'keywords') fieldError('#kw-err', j.error); else { $('#errmsg').textContent = j.error; show('error'); } return; }
+    track(j.job, url, kws);
+  } catch (e) { $('#errmsg').textContent = 'The local server is not answering.'; show('error'); }
+  finally { $('#run').disabled = !liveOk; }
+});
+
+/* ---------- progress */
+function track(job, url, kws){
+  show('progress');
+  $('#ptitle').textContent = 'Checking ' + (url.match(/[A-Z0-9]{10}/) || [url])[0] + ' on ' + kws.length + ' keyword' + (kws.length > 1 ? 's' : '');
+  $('#psub').textContent = kws.map(k => '“' + k + '”').join(' · ');
+  $('#log').innerHTML = ''; $('#wcount').textContent = '';
+  const t0 = Date.now(); let seen = 0;
+  const tick = setInterval(() => { const s = Math.round((Date.now() - t0) / 1000); $('#elapsed').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }, 1000);
+  const poll = async () => {
+    let j;
+    try { j = await (await fetch('/api/mvp/job?id=' + job)).json(); } catch (e) { setTimeout(poll, 2500); return; }
+    (j.steps || []).slice(seen).forEach(s => { const li = document.createElement('li'); li.innerHTML = '<time></time><span></span>';
+      li.querySelector('time').textContent = Math.floor(s.t / 60) + ':' + String(s.t % 60).padStart(2, '0'); li.querySelector('span').textContent = s.msg; $('#log').appendChild(li); });
+    seen = (j.steps || []).length; $('#log').scrollTop = 1e6;
+    const ph = j.phase || 1;
+    $$('#phases li').forEach(li => { const p = +li.dataset.p; li.className = p < ph || j.status === 'done' ? 'done' : (p === ph ? 'on' : ''); });
+    if (j.total) $('#wcount').textContent = '(' + j.done + ' of ' + j.total + ')';
+    const pct = j.status === 'done' ? 100 : ph === 1 ? 8 + Math.min(20, (Date.now() - t0) / 3000) : ph === 2 ? 30 + 60 * (j.done || 0) / (j.total || 1) : 94;
+    $('#pbar i').style.width = pct + '%'; $('#pbar').setAttribute('aria-valuenow', Math.round(pct));
+    if (j.status === 'done') { clearInterval(tick); setTimeout(() => { history.replaceState(null, '', '#a'); showResult(j.html); }, 500); return; }
+    if (j.status === 'error') { clearInterval(tick); $('#errmsg').textContent = j.error; show('error'); return; }
+    setTimeout(poll, 1500);
+  };
+  poll();
+}
+
+$('#newcheck').addEventListener('click', () => { history.replaceState(null, '', location.pathname); show('start'); $('#url').focus(); });
+$('#errback').addEventListener('click', () => show('start'));
+estimate();
+</script>
+</body>
+</html>

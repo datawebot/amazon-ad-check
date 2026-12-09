@@ -1,0 +1,111 @@
+# Amazon Ad Check (Pre-Ad Check)
+
+**Before you pay for Amazon ads, check where you stand.**
+
+Paste one Amazon US product link and up to 3 keywords. For each keyword, Pre-Ad Check reads the live search page and the top free listings through [Datawebot](https://github.com/datawebot), then gives you one action.
+
+It answers two questions per keyword:
+
+1. **Do you already show up for free?** It looks at where the product sits on page 1: a free (organic) slot, an ad, or a free slot likely hidden behind its own ad.
+2. **Is your page as strong as the listings that win?** It compares the product page with the keyword's top 10 free listings, one criterion at a time.
+
+| Action | Meaning |
+|---|---|
+| **GO** | Run ads here |
+| **TEST** | Lower the bid, watch sales |
+| **SKIP** | No ad needed for now |
+| **HOLD** | Improve the page before running ads |
+| **FIX** | Improve the page; ads can wait |
+| **NOT YET** | Meet Amazon's basics first |
+
+## What you get
+
+- **A · Action plan.** One line per keyword, a merged to-do list, and each keyword's spot on page 1.
+- **B · Decision board.** Every keyword placed on two axes: page ready vs weaker, and free vs not free.
+- **C · You vs winners.** Per keyword:
+  - the fixes, written out
+  - an optional AI draft of a title, highlights, A+ modules and photos
+  - a criterion-by-criterion table against the top 3 and top 10 free listings
+  - a map of every ad and free slot on page 1
+
+## How it decides
+
+Every product goes through the same written rules, in `prototype/mvp_engine.py`. There is no machine learning, and nothing is tuned to one brand.
+
+**Winners**
+- The 10 first free listings on page 1.
+- Your own product and brand are left out.
+
+**Gap**
+- A gap means at least 6 of the 10 winners have something your page doesn't.
+- The checks cover A+ / Brand Story, images, video, reviews and star rating.
+- Any gap marks the page as weaker for that keyword.
+- Reviews and star rating stay off the to-do list, because they aren't a page fix.
+
+**Floor**
+- If the product fails Amazon's basics, every keyword gets **NOT YET**.
+- The basics: at least 5 reviews, a rating of 3.5 or higher, at least 4 images, at least 3 bullets, and in stock.
+
+**Your own brand name**
+- There's no listing comparison on your own brand name, because the winners there are your own products.
+- If the product already shows up for free there, the advice is **TEST** (a small bid cut), never "stop".
+
+**Hidden free slot**
+- Amazon shows a listing once per page, so when your ad takes the slot, your free slot isn't shown.
+- If free positions in the top 10 are missing while you run an ad, the product is likely free behind that ad.
+
+**Re-reads**
+- A search can come back without its ad block. When that happens and the product shows up for free, the page is read again, up to 2 times, before choosing **SKIP** over **TEST**.
+- A free position below #10 is counted only if a second read confirms it.
+
+## Run it locally
+
+You need Python 3.9 or newer and nothing else to install. It uses only the standard library.
+
+1. Give it your Datawebot API key, using **one** of these:
+   - an environment variable:
+     ```bash
+     export DATAWEBOT_API_KEY=...
+     ```
+   - a key file outside the repo, readable only by you:
+     ```bash
+     mkdir -p ~/.datawebot && pbpaste > ~/.datawebot/preadcheck.key && chmod 600 ~/.datawebot/preadcheck.key
+     ```
+2. Start the local server:
+   ```bash
+   python3 prototype/server.py 8766
+   ```
+3. Open <http://localhost:8766/prototype/app-live.html>, paste a product link or ASIN, add 1 to 3 keywords, and click **Run check**.
+
+The server listens on `127.0.0.1` only. The key is sent only in the `Authorization` header to `api.datawebot.com`. It is never printed, never written into results, and never sent to the page.
+
+**Credits.** A check costs:
+- 1 credit for your product page,
+- 5 per keyword search,
+- up to 10 more per non-brand keyword (the winners' pages).
+
+Failed reads are free. The 3-keyword HydroMATE check in the demo used 34 credits and took about 5 minutes.
+
+**Saved runs.** Each live check saves its Datawebot reads to `data/runs-mvp/`. The page's **Last live check** button replays the latest one for free. `data/` is git-ignored.
+
+**AI draft (optional).** If the [Claude Code](https://claude.com/claude-code) CLI is installed and logged in, the check also writes a draft fix for each keyword that has a listing comparison (every keyword except your own brand name). It uses your own Claude login, and the draft always keeps your product's official name. Turn it off with:
+```bash
+PREADCHECK_AI=0 python3 prototype/server.py 8766
+```
+
+## Files
+
+| Path | What it is |
+|---|---|
+| `prototype/server.py` | Local HTTP server: serves the page and runs checks |
+| `prototype/mvp_engine.py` | Fetch, rules, decision and HTML for views A, B, C |
+| `prototype/engine.py` | Datawebot API client and key loading |
+| `prototype/app-live.html` | The app page: form, progress, results |
+| `prototype/mvp.css` | Styles |
+
+## Limits
+
+- Amazon US only, read from a US delivery address. Results can change with the time of day and the address.
+- One read per page. In an overnight test (122 reads of 3 searches, 2–3 Dec 2026) the action for each keyword stayed the same in every read, while winners in slots 6–10 changed from read to read.
+- "Sold in past month" figures come from Amazon's public badges. They are not search volume.
+- This is a hackathon MVP. It isn't a hosted service.
