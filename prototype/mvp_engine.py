@@ -2,7 +2,7 @@
 One Amazon US product, 1 to 3 keywords, one live Datawebot read.
 fetch -> analyse with written rules (no ML) -> a JSON result -> HTML for views A, B and C.
 The same rules run for every product; nothing here is tuned to one brand."""
-import html, json, math, os, re, shutil, statistics as st, subprocess, tempfile, time, urllib.parse, urllib.request
+import html, json, math, os, re, statistics as st, sys, time, urllib.error, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
@@ -492,11 +492,34 @@ def confirm_search(fetcher, kw, asin, on_step=lambda *a, **k: None):
 
 
 # ================================================================ AI draft (optional)
-# The rules decide the action. Claude only writes the fix as a draft, from the facts the rules found.
-# Locally this calls the Claude Code CLI ("claude -p", the user's own login). A deployed server would call the
-# Claude API with a key instead; the prompt and the facts stay the same.
-CLAUDE_BIN = shutil.which("claude") or str(Path.home() / ".local" / "bin" / "claude")
-AI_ON = os.environ.get("PREADCHECK_AI", "1") != "0" and Path(CLAUDE_BIN).exists()
+# The rules decide the action. A language model only writes the fix as a draft, from the facts the rules found.
+# It runs through OpenRouter with your own key (BYOK): OPENROUTER_API_KEY, or the file ~/.openrouter/preadcheck.key.
+# The key is sent only in the Authorization header to openrouter.ai and is never printed, saved or sent to the page.
+# Default model: Claude Opus 5.5 at high reasoning effort. OPENROUTER_MODEL and OPENROUTER_EFFORT change them.
+OR_URL = "https://openrouter.ai/api/v1/chat/completions"
+OR_KEY_FILE = Path.home() / ".openrouter" / "preadcheck.key"
+AI_MODEL = os.environ.get("OPENROUTER_MODEL", "").strip() or "anthropic/claude-opus-5.5"
+AI_EFFORT = os.environ.get("OPENROUTER_EFFORT", "").strip() or "high"
+AI_TIMEOUT = 180
+
+
+def openrouter_key():
+    k = os.environ.get("OPENROUTER_API_KEY", "").strip()
+    if not k and OR_KEY_FILE.exists():
+        k = OR_KEY_FILE.read_text().strip()
+    return k
+
+
+def ai_on():
+    """Checked on every run, so a key added while the server runs is picked up."""
+    return os.environ.get("PREADCHECK_AI", "1") != "0" and bool(openrouter_key())
+
+
+AI_SCHEMA = {"type": "object", "additionalProperties": False,
+             "required": ["title", "highlights", "title_note", "aplus_modules", "photo_ideas"],
+             "properties": {"title": {"type": "string"}, "highlights": {"type": "string"}, "title_note": {"type": "string"},
+                            "aplus_modules": {"type": "array", "items": {"type": "string"}},
+                            "photo_ideas": {"type": "array", "items": {"type": "string"}}}}
 AI_PROMPT = """You help an Amazon seller fix one product page before paying for ads on one search keyword.
 Use ONLY the facts in the JSON below. Never invent product claims, ingredients, certifications, counts or numbers:
 every claim in the new title must already appear in the product's own title or bullets. Write in plain English.
@@ -521,7 +544,10 @@ def official_name(title):
 
 def ai_draft(k, me, brand):
     """A draft fix written by Claude for one keyword, or None if Claude isn't available or doesn't answer in time."""
-    if not AI_ON or not k.get("cmp"):
+    if not k.get("cmp"):
+        return None
+    key = openrouter_key()
+    if not key or os.environ.get("PREADCHECK_AI", "1") == "0":
         return None
     name = official_name(me["title"])
     facts = {"official_name": name, "keyword": k["kw"], "action": k["act"], "gaps_vs_winners": [GAPNAME[g] for g in k["cmp"]["gaps"]],
@@ -532,17 +558,32 @@ def ai_draft(k, me, brand):
                                                     "text": ((w.get("story_text") or "") + " " + (w.get("aplus_text") or "")).strip()[:300]} for w in k["winners"][:6]],
              "top_free_winners": [{"rank": w["free"], "brand": w["brand"], "title": w["title"][:160], "images": w["images"],
                                    "has_aplus_or_brand_story": bool(rich(w))} for w in k["winners"][:5]]}
+    body = {"model": AI_MODEL, "max_tokens": 16000, "reasoning": {"effort": AI_EFFORT},
+            "messages": [{"role": "user", "content": AI_PROMPT + json.dumps(facts, ensure_ascii=False)}],
+            "response_format": {"type": "json_schema", "json_schema": {"name": "listing_fix", "strict": True, "schema": AI_SCHEMA}},
+            "provider": {"require_parameters": True}}   # only providers that honour the JSON schema
+    req = urllib.request.Request(OR_URL, data=json.dumps(body).encode(), method="POST",
+                                 headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json", "X-Title": "Pre-Ad Check"})
     try:
-        p = subprocess.run([CLAUDE_BIN, "-p", AI_PROMPT + json.dumps(facts, ensure_ascii=False), "--output-format", "json", "--max-turns", "1", "--tools", ""],
-                           capture_output=True, text=True, timeout=120, cwd=tempfile.gettempdir())
-        d = json.loads(p.stdout)
-        if d.get("is_error"):
-            return None
-        m = re.search(r"\{.*\}", d.get("result") or "", re.S)
+        with urllib.request.urlopen(req, timeout=AI_TIMEOUT, context=E.SSL_CTX) as r:
+            d = json.loads(r.read().decode())
+    except urllib.error.HTTPError as ex:
+        try:
+            msg = (json.loads(ex.read().decode()).get("error") or {}).get("message", "")
+        except Exception:
+            msg = ""
+        print(f"AI draft skipped for “{k['kw']}”: OpenRouter {ex.code} {msg}".strip(), file=sys.stderr)
+        return None
+    except Exception as ex:
+        print(f"AI draft skipped for “{k['kw']}”: {type(ex).__name__}", file=sys.stderr)
+        return None
+    try:
+        text = d["choices"][0]["message"]["content"] or ""
+        m = re.search(r"\{.*\}", text, re.S)
         out = json.loads(m.group(0))
         a = dict(title=str(out["title"])[:90], highlights=str(out.get("highlights", ""))[:150], title_note=str(out.get("title_note", ""))[:300],
                  aplus=[str(x)[:140] for x in out.get("aplus_modules", [])][:3], photos=[str(x)[:120] for x in out.get("photo_ideas", [])][:3],
-                 model=next(iter(d.get("modelUsage") or {}), "claude"))
+                 model=str(d.get("model") or AI_MODEL))
         if not a["title"].startswith(name):   # never let the draft rename the product
             a["title"] = name
             a["title_note"] = "Kept your official product name as it is; the extra facts go into item highlights."
@@ -554,7 +595,7 @@ def ai_draft(k, me, brand):
 
 def add_ai_drafts(results, me, brand, on_step=lambda *a, **k: None):
     todo = [k for k in results if k.get("cmp") and k["act"] in ("hold", "fix", "go", "test", "skip")]
-    if not (AI_ON and todo):
+    if not (ai_on() and todo):
         return
     on_step(f"Writing a draft fix for {len(todo)} keyword{'s' if len(todo) > 1 else ''}", phase=3)
     with ThreadPoolExecutor(3) as ex:
@@ -1037,7 +1078,7 @@ def ai_panel(k):
         return ""
     lst = lambda xs: "".join(f"<li>{H(x)}</li>" for x in xs)
     return (f'<section class="panel aip"><div class="ph"><h3>{ic("text", 16)} AI draft</h3>'
-            f'<span class="mut">Written from this check’s facts. It only reuses claims already on your page; check before you paste.</span></div>'
+            f'<span class="mut">Written by {H(a.get("model") or "an AI model")} from this check’s facts. It only reuses claims already on your page; check before you paste.</span></div>'
             f'<div class="aig"><div><div class="ail">New title · {len(a["title"])} of 75 characters · starts with your product name</div><p class="ait">{H(a["title"])}</p>'
             + (f'<div class="ail">Item highlights · {len(a["highlights"])} of 125</div><p class="ait">{H(a["highlights"])}</p>' if a.get("highlights") else "")
             + f'<p class="ain">{H(a["title_note"])}</p></div>'

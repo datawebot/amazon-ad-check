@@ -77,7 +77,7 @@ You need Python 3.9 or newer and nothing else to install. It uses only the stand
    ```
 3. Open <http://localhost:8766/prototype/app-live.html>, paste a product link or ASIN, add 1 to 3 keywords, and click **Run check**.
 
-The server listens on `127.0.0.1` only. The key is sent only in the `Authorization` header to `api.datawebot.com`. It is never printed, never written into results, and never sent to the page.
+The server listens on `127.0.0.1` only. Each key is sent only in the `Authorization` header to its own service: the Datawebot key to `api.datawebot.com`, the optional OpenRouter key to `openrouter.ai`. Keys are never printed, never written into results, and never sent to the page. `.gitignore` blocks `.env` and `*.key` files.
 
 **Credits.** A check costs:
 - 1 credit for your product page,
@@ -88,7 +88,33 @@ Failed reads are free. The 3-keyword HydroMATE check in the demo used 34 credits
 
 **Saved runs.** Each live check saves its Datawebot reads to `data/runs-mvp/`. The page's **Last live check** button replays the latest one for free. `data/` is git-ignored.
 
-**AI draft (optional).** If the [Claude Code](https://claude.com/claude-code) CLI is installed and logged in, the check also writes a draft fix for each keyword that has a listing comparison (every keyword except your own brand name). It uses your own Claude login, and the draft always keeps your product's official name. Turn it off with:
+## AI draft (optional, bring your own OpenRouter key)
+
+With your own [OpenRouter](https://openrouter.ai) key, each check also writes a draft fix for every keyword that has a listing comparison (all keywords except your own brand name). The draft has:
+- a new title,
+- item highlights,
+- 3 A+ module ideas,
+- 3 photo ideas.
+
+The rules still decide the action. The model only writes the draft, from the facts the check found. It may reuse only claims already on your page, and the title always keeps your product's official name.
+
+1. Give it your OpenRouter key, using **one** of these:
+   ```bash
+   export OPENROUTER_API_KEY=...
+   ```
+   ```bash
+   mkdir -p ~/.openrouter && pbpaste > ~/.openrouter/preadcheck.key && chmod 600 ~/.openrouter/preadcheck.key
+   ```
+2. Run a live check as usual. The draft shows under each keyword in view C.
+
+**Quality settings.**
+- Default model: `anthropic/claude-opus-5.5` at `high` reasoning effort.
+- The answer must follow a strict JSON schema. Requests go only to providers that support that schema (`require_parameters`).
+- To change them:
+  - `OPENROUTER_MODEL` takes any OpenRouter model id, for example `anthropic/claude-fable-5.2` for the strongest model, at about twice the price.
+  - `OPENROUTER_EFFORT` takes `low`, `medium`, `high`, `xhigh` or `max`.
+
+**Without a key**, the check runs as normal and leaves the draft out. Drafts are billed to your OpenRouter account. To turn them off even with a key:
 ```bash
 PREADCHECK_AI=0 python3 prototype/server.py 8766
 ```
@@ -98,7 +124,7 @@ PREADCHECK_AI=0 python3 prototype/server.py 8766
 | Path | What it is |
 |---|---|
 | `prototype/server.py` | Local HTTP server: serves the page and runs checks |
-| `prototype/mvp_engine.py` | Fetch, rules, decision and HTML for views A, B, C |
+| `prototype/mvp_engine.py` | Fetch, rules, decision, the optional OpenRouter AI draft, and HTML for views A, B, C |
 | `prototype/engine.py` | Datawebot API client and key loading |
 | `prototype/app-live.html` | The app page: form, progress, results |
 | `prototype/mvp.css` | Styles |
