@@ -86,7 +86,25 @@ The server listens on `127.0.0.1` only. Each key is sent only in the `Authorizat
 
 Failed reads are free. The 3-keyword HydroMATE check in the demo used 34 credits and took about 5 minutes.
 
-**Saved runs.** Each live check saves its Datawebot reads to `data/runs-mvp/`. The page's **Last live check** button replays the latest one for free. `data/` is git-ignored.
+**Saved runs.** Each live check saves its Datawebot reads to `data/runs-mvp/`. The page's **Last live check** button replays the latest one for free. Your own runs are git-ignored; only the sample data below is in the repo.
+
+## Sample data (no key, no credits)
+
+The repo ships real Datawebot reads, so you can open full results before you have any key. Start the server and open the page as above, then click one of the buttons under the form:
+
+| Button | Product | Keywords | Read on |
+|---|---|---|---|
+| **HydroMATE · 2 Dec** | HydroMATE Electrolytes (B0B6KQMXHS) | electrolyte powder packets, hydromate, liquid iv | 2 Dec 2026 |
+| **Cetaphil · 1 Dec** | Cetaphil Gentle Face Wash (B099N3NM61) | gentle face wash, cetaphil | 28 Nov – 1 Dec 2026 |
+| **Last live check · 3 Dec, 13:36 WIB** | HydroMATE Electrolytes (B0B6KQMXHS) | electrolyte powder packets, hydromate, liquid iv | 3 Dec 2026, the check shown in the demo video, with its AI draft |
+
+Each one runs today's rules on the saved reads, so it costs nothing and never calls Datawebot or OpenRouter. Account details such as the credit balance were removed from the files. Your first live check replaces the third button with your own latest check.
+
+| Path | What it holds |
+|---|---|
+| `data/sample-hydromate/` | Product page, 3 searches and the winners' pages |
+| `data/amazon-us_*.json` | Cetaphil product page, 2 searches and the winners' pages |
+| `data/runs-mvp/B0B6KQMXHS/20261203T063601_live/` | One full live check: every read plus `result.json` |
 
 ## AI draft (optional, bring your own OpenRouter key)
 

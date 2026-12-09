@@ -1,0 +1,2052 @@
+{
+ "version": 1,
+ "mode": "live",
+ "label": "Live check",
+ "asin": "B0B6KQMXHS",
+ "brand": "HydroMATE",
+ "url": "https://www.amazon.com/dp/B0B6KQMXHS",
+ "product": {
+  "title": "HydroMATE Electrolytes Powder Variety Pack Bulk Hydration Packets 90 Count",
+  "image_url": "https://m.media-amazon.com/images/I/81Vl4zqD3bL._AC_SY300_SX300_QL70_ML2_.jpg",
+  "rating": 4.4,
+  "reviews": 12504,
+  "images": 7,
+  "videos": 2,
+  "aplus": 0,
+  "story": 0,
+  "bullets": 5,
+  "availability": "In Stock",
+  "price": "$99.95",
+  "location": "Pawtucket 02861",
+  "bought": 1000
+ },
+ "as_of": "2026-12-03T06:31:43.090Z",
+ "ran_at": "2026-12-03T06:36:01.507257+00:00",
+ "seconds": 306,
+ "credits": 34,
+ "keywords_failed": [],
+ "floor": [],
+ "keywords": [
+  {
+   "id": "electrolyte-powder-packets",
+   "kw": "electrolyte powder packets",
+   "kind": "generic",
+   "rival": null,
+   "act": "hold",
+   "ready": false,
+   "pos": {
+    "free": null,
+    "ads": [],
+    "hidden_free": [],
+    "own_free": [],
+    "own_ads": [],
+    "n_free": 46,
+    "n_ads": 12
+   },
+   "cmp": {
+    "t": {
+     "rich": 9,
+     "images": 8,
+     "video": 5,
+     "reviews": 4,
+     "rating": 9
+    },
+    "thr": 6,
+    "gaps": [
+     "rich",
+     "images",
+     "rating"
+    ],
+    "gaps5": [
+     "rich",
+     "images",
+     "rating"
+    ],
+    "tips": [],
+    "n": 10,
+    "asked": 10,
+    "missing": "couldn’t be read"
+   },
+   "reads": {
+    "n": 1,
+    "notes": []
+   },
+   "rows": [
+    {
+     "position": 1,
+     "free": null,
+     "ad": true,
+     "asin": "B00CX9U7WM",
+     "brand": "Dr.",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 2,
+     "free": null,
+     "ad": true,
+     "asin": "B0H7K2LWL1",
+     "brand": "Instant",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 3,
+     "free": null,
+     "ad": true,
+     "asin": "B0DFDX1W1D",
+     "brand": "Electrolyte",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 4,
+     "free": null,
+     "ad": true,
+     "asin": "B08VNQHNB5",
+     "brand": "Redmond",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 5,
+     "free": 1,
+     "ad": false,
+     "asin": "B08XQZX9K3",
+     "brand": "Ultima",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 6,
+     "free": 2,
+     "ad": false,
+     "asin": "B0FMGNZYNL",
+     "brand": "Ultima",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 7,
+     "free": 3,
+     "ad": false,
+     "asin": "B0GVL7J5RH",
+     "brand": "Propel",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 8,
+     "free": 4,
+     "ad": false,
+     "asin": "B0GSZZJFXM",
+     "brand": "Pure",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 9,
+     "free": 5,
+     "ad": false,
+     "asin": "B09BD8GZ8L",
+     "brand": "Nectar",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 10,
+     "free": 6,
+     "ad": false,
+     "asin": "B094QB6PH6",
+     "brand": "DripDrop",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 11,
+     "free": null,
+     "ad": true,
+     "asin": "B0GT1GCSTQ",
+     "brand": "Trevi",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 12,
+     "free": 7,
+     "ad": false,
+     "asin": "B0H1HY4W14",
+     "brand": "Salty",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 13,
+     "free": 8,
+     "ad": false,
+     "asin": "B01IT9NLHW",
+     "brand": "Liquid",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 14,
+     "free": 9,
+     "ad": false,
+     "asin": "B0BQ4G7LY8",
+     "brand": "Liquid",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 15,
+     "free": 10,
+     "ad": false,
+     "asin": "B07SH31T9V",
+     "brand": "LMNT",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 16,
+     "free": null,
+     "ad": true,
+     "asin": "B0H4YKXRY1",
+     "brand": "40",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 17,
+     "free": null,
+     "ad": true,
+     "asin": "B0F3426WDM",
+     "brand": "SALTT",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 18,
+     "free": null,
+     "ad": true,
+     "asin": "B07RWF8L2V",
+     "brand": "Cure",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 19,
+     "free": null,
+     "ad": true,
+     "asin": "B0C6FLJB3F",
+     "brand": "Cure",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 20,
+     "free": 11,
+     "ad": false,
+     "asin": "B0FKN3ZTBJ",
+     "brand": "Venture",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 21,
+     "free": 12,
+     "ad": false,
+     "asin": "B0GYR2NDC4",
+     "brand": "Electrolyte",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 22,
+     "free": 13,
+     "ad": false,
+     "asin": "B0DN6T1QGD",
+     "brand": "Venture",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 23,
+     "free": 14,
+     "ad": false,
+     "asin": "B01IIGQ5KG",
+     "brand": "Ultima",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 24,
+     "free": null,
+     "ad": true,
+     "asin": "B0HFYD6SLY",
+     "brand": "Truvani",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 25,
+     "free": null,
+     "ad": true,
+     "asin": "B0CPC5CGQX",
+     "brand": "GHOST",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 26,
+     "free": null,
+     "ad": true,
+     "asin": "B0CJCR2TPB",
+     "brand": "BODYARMOR",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 27,
+     "free": 15,
+     "ad": false,
+     "asin": "B07RLD4N3K",
+     "brand": "Amazon Basics",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 28,
+     "free": 16,
+     "ad": false,
+     "asin": "B08ZJQ1XD4",
+     "brand": "LMNT",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 29,
+     "free": 17,
+     "ad": false,
+     "asin": "B0F8R8D9M7",
+     "brand": "LMNT",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 30,
+     "free": 18,
+     "ad": false,
+     "asin": "B0GVLCPBND",
+     "brand": "Propel",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 32,
+     "free": 20,
+     "ad": false,
+     "asin": "B0GYW2WZXT",
+     "brand": "Sugar",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 33,
+     "free": 21,
+     "ad": false,
+     "asin": "B0FNWM7HJ4",
+     "brand": "40",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 34,
+     "free": 22,
+     "ad": false,
+     "asin": "B08TZD2R7L",
+     "brand": "DripDrop",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 35,
+     "free": 23,
+     "ad": false,
+     "asin": "B0DVXD2WBB",
+     "brand": "THORNE",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 36,
+     "free": 24,
+     "ad": false,
+     "asin": "B01JO4KWAU",
+     "brand": "Pedialyte",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 37,
+     "free": 25,
+     "ad": false,
+     "asin": "B08MVDTLKC",
+     "brand": "Liquid",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 38,
+     "free": 26,
+     "ad": false,
+     "asin": "B0D2GNC5X4",
+     "brand": "Venture",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 39,
+     "free": 27,
+     "ad": false,
+     "asin": "B0CG7W485N",
+     "brand": "Liquid",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 40,
+     "free": 28,
+     "ad": false,
+     "asin": "B0HC5XV96M",
+     "brand": "Electrolytes",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 41,
+     "free": 29,
+     "ad": false,
+     "asin": "B0D5NCFLBV",
+     "brand": "Nutricost",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 42,
+     "free": 30,
+     "ad": false,
+     "asin": "B002RSRURY",
+     "brand": "CELSIUS",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 43,
+     "free": 31,
+     "ad": false,
+     "asin": "B0FTGJGPTM",
+     "brand": "LMNT",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 44,
+     "free": 32,
+     "ad": false,
+     "asin": "B0CSQWZPBX",
+     "brand": "Liquid",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 45,
+     "free": 33,
+     "ad": false,
+     "asin": "B0B6242P2W",
+     "brand": "Ultima",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 47,
+     "free": 35,
+     "ad": false,
+     "asin": "B091FY14MP",
+     "brand": "Ultima",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 48,
+     "free": 36,
+     "ad": false,
+     "asin": "B09WZBWFYP",
+     "brand": "Dr.",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 49,
+     "free": 37,
+     "ad": false,
+     "asin": "B091FWDQZJ",
+     "brand": "Ultima",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 50,
+     "free": 38,
+     "ad": false,
+     "asin": "B0GVLCQ2DK",
+     "brand": "Gatorade",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 51,
+     "free": 39,
+     "ad": false,
+     "asin": "B08J2MPF8R",
+     "brand": "Liquid",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 52,
+     "free": 40,
+     "ad": false,
+     "asin": "B0GHMB2WJJ",
+     "brand": "Electrolytes",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 53,
+     "free": 41,
+     "ad": false,
+     "asin": "B01AMVB87A",
+     "brand": "Nuun",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 54,
+     "free": 42,
+     "ad": false,
+     "asin": "B0DB2MCNJ8",
+     "brand": "Liquid",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 55,
+     "free": 43,
+     "ad": false,
+     "asin": "B0D2GRYC4R",
+     "brand": "Venture",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 56,
+     "free": 44,
+     "ad": false,
+     "asin": "B0DN6QTZNG",
+     "brand": "Venture",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 57,
+     "free": 45,
+     "ad": false,
+     "asin": "B0F1BRQDCY",
+     "brand": "Fire",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 58,
+     "free": 46,
+     "ad": false,
+     "asin": "B0CTKX72Z4",
+     "brand": "DripDrop",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 59,
+     "free": 47,
+     "ad": false,
+     "asin": "B0BXCNQZVX",
+     "brand": "Trace",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 60,
+     "free": 48,
+     "ad": false,
+     "asin": "B09VRJNFQC",
+     "brand": "DripDrop",
+     "me": false,
+     "own": false
+    }
+   ],
+   "winners": [
+    {
+     "asin": "B08XQZX9K3",
+     "brand": "Ultima",
+     "title": "Ultima Replenisher Original Variety Electrolyte Packets, 20 Stickpacks",
+     "free": 1,
+     "rating": 4.6,
+     "reviews": 21662,
+     "images": 8,
+     "videos": 0,
+     "aplus": 0,
+     "story": 23,
+     "bought": 50000
+    },
+    {
+     "asin": "B0FMGNZYNL",
+     "brand": "Ultima",
+     "title": "Ultima Replenisher Ultimate Variety Electrolyte Packets, 36 Stickpacks",
+     "free": 2,
+     "rating": 4.7,
+     "reviews": 2072,
+     "images": 8,
+     "videos": 0,
+     "aplus": 0,
+     "story": 23,
+     "bought": 30000
+    },
+    {
+     "asin": "B0GVL7J5RH",
+     "brand": "Propel",
+     "title": "Propel Electrolyte Powder Drink Mix, 3 Flavor Variety Pack, (32 Servings)",
+     "free": 3,
+     "rating": 4.8,
+     "reviews": 1190,
+     "images": 8,
+     "videos": 1,
+     "aplus": 4,
+     "story": 0,
+     "bought": 20000
+    },
+    {
+     "asin": "B0GSZZJFXM",
+     "brand": "Pure",
+     "title": "Pure Kick Hydration Variety Pack, Electrolyte Powder Packets, 20 Packets",
+     "free": 4,
+     "rating": 4.6,
+     "reviews": 693,
+     "images": 7,
+     "videos": 0,
+     "aplus": 5,
+     "story": 13,
+     "bought": 10000
+    },
+    {
+     "asin": "B09BD8GZ8L",
+     "brand": "Nectar",
+     "title": "Nectar Hydration Packets - Electrolytes Powder Packets - Sugar Free & 0 Calorie - Organic Fruit Liquid Daily IV Electrolytes Powder for Dehydration Relief and Rehydration (Variety 30 Pack)",
+     "free": 5,
+     "rating": 4.3,
+     "reviews": 13678,
+     "images": 8,
+     "videos": 0,
+     "aplus": 0,
+     "story": 13,
+     "bought": 20000
+    },
+    {
+     "asin": "B094QB6PH6",
+     "brand": "DripDrop",
+     "title": "DripDrop Hydration Juicy Variety Pack, Electrolyte Packets, 32 Count",
+     "free": 6,
+     "rating": 4.6,
+     "reviews": 13073,
+     "images": 9,
+     "videos": 0,
+     "aplus": 0,
+     "story": 6,
+     "bought": 20000
+    },
+    {
+     "asin": "B0H1HY4W14",
+     "brand": "Salty",
+     "title": "Salty Revolution Electrolytes Powder Packets, Variety Pack (30 Servings)",
+     "free": 7,
+     "rating": 4.6,
+     "reviews": 574,
+     "images": 9,
+     "videos": 1,
+     "aplus": 0,
+     "story": 6,
+     "bought": 8000
+    },
+    {
+     "asin": "B01IT9NLHW",
+     "brand": "Liquid",
+     "title": "Liquid I.V. Hydration Electrolytes, Lemon Lime, 16 Count",
+     "free": 8,
+     "rating": 4.6,
+     "reviews": 106499,
+     "images": 9,
+     "videos": 1,
+     "aplus": 0,
+     "story": 17,
+     "bought": 30000
+    },
+    {
+     "asin": "B0BQ4G7LY8",
+     "brand": "Liquid",
+     "title": "Liquid I.V. Sugar Free Hydration Electrolytes, Lemon Lime, 14 Count",
+     "free": 9,
+     "rating": 4.6,
+     "reviews": 8121,
+     "images": 9,
+     "videos": 1,
+     "aplus": 0,
+     "story": 17,
+     "bought": 40000
+    },
+    {
+     "asin": "B07SH31T9V",
+     "brand": "LMNT",
+     "title": "LMNT Zero Sugar Electrolytes - Raspberry Salt | Drink Mix | 30-Count",
+     "free": 10,
+     "rating": 4.6,
+     "reviews": 6750,
+     "images": 6,
+     "videos": 2,
+     "aplus": 0,
+     "story": 0,
+     "bought": null
+    }
+   ],
+   "where": "Not on page 1 · no ad, not in the 46 free results",
+   "head": "You don’t show up here, and the page isn’t ready for ads yet",
+   "todo": [
+    [
+     "layers",
+     "Add A+ content or a Brand Story",
+     "9 of 10 winners have one; your page has neither"
+    ],
+    [
+     "img",
+     "Add images (you have 7)",
+     "8 of 10 winners have more, up to 9"
+    ],
+    [
+     "bid",
+     "Don’t start ads here yet",
+     "Paid clicks would land on a page weaker than the winners"
+    ]
+   ],
+   "slow": "Not a page fix: 9 of 10 winners rate higher (4.6–4.8 vs your 4.4). These change slowly, with time and sales, and are part of why this keyword is on hold.",
+   "note": "Compared with 10 free winners. Top 5 shows the same gaps.",
+   "kind_label": "Broad search",
+   "spot": "Not on page 1",
+   "ai": {
+    "title": "HydroMATE Electrolytes Powder Variety Pack Bulk Hydration Packets 90 Count",
+    "highlights": "Four Flavors, 10 Calories, Low Sugar, Keto Friendly, Sodium, Potassium & Magnesium with Vitamin C, Zinc, B6, B12",
+    "title_note": "The official name is already 74 of the 75 characters, so the title stays unchanged and the highlights use bullet 2 (four flavors), bullet 3 (sodium, potassium, magnesium, vitamin C, zinc, B6, B12) and bullet 4 (10 calories, low sugar, keto friendly).",
+    "aplus": [
+     "Flavor lineup: each of the four flavors with its stick pack",
+     "Brand Story: HydroMATE for teams, offices, gyms, job sites and events",
+     "Nutrition panel: sodium, potassium, magnesium plus vitamin C, zinc, B6, B12"
+    ],
+    "photos": [
+     "All 90 sticks laid out, grouped by flavor",
+     "Mix guide: one stick, 16-32 oz cold water, shake 10 seconds",
+     "Pack stocking an office break room or team cooler"
+    ],
+    "model": "claude-opus-5-5",
+    "official_name": "HydroMATE Electrolytes Powder Variety Pack Bulk Hydration Packets 90 Count"
+   }
+  },
+  {
+   "id": "liquid-iv",
+   "kw": "liquid iv",
+   "kind": "rival",
+   "rival": "Liquid I.V.",
+   "act": "hold",
+   "ready": false,
+   "pos": {
+    "free": null,
+    "ads": [
+     20
+    ],
+    "hidden_free": [],
+    "own_free": [],
+    "own_ads": [
+     11,
+     14
+    ],
+    "n_free": 47,
+    "n_ads": 12
+   },
+   "cmp": {
+    "t": {
+     "rich": 10,
+     "images": 10,
+     "video": 9,
+     "reviews": 4,
+     "rating": 10
+    },
+    "thr": 6,
+    "gaps": [
+     "rich",
+     "images",
+     "rating"
+    ],
+    "gaps5": [
+     "rich",
+     "images",
+     "rating"
+    ],
+    "tips": [],
+    "n": 10,
+    "asked": 10,
+    "missing": "couldn’t be read"
+   },
+   "reads": {
+    "n": 1,
+    "notes": []
+   },
+   "rows": [
+    {
+     "position": 1,
+     "free": 1,
+     "ad": false,
+     "asin": "B0CHN5D13P",
+     "brand": "Liquid I.V.",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 2,
+     "free": null,
+     "ad": true,
+     "asin": "B0HC5XV96M",
+     "brand": "Electrolytes",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 3,
+     "free": null,
+     "ad": true,
+     "asin": "B09BD8GZ8L",
+     "brand": "Nectar",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 4,
+     "free": null,
+     "ad": true,
+     "asin": "B0F9W5569Q",
+     "brand": "Electrolytes",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 5,
+     "free": 2,
+     "ad": false,
+     "asin": "B01IT9NLHW",
+     "brand": "Liquid I.V.",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 6,
+     "free": 3,
+     "ad": false,
+     "asin": "B08MVDTLKC",
+     "brand": "Liquid I.V.",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 7,
+     "free": 4,
+     "ad": false,
+     "asin": "B0BQ4G7LY8",
+     "brand": "Liquid I.V.",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 8,
+     "free": 5,
+     "ad": false,
+     "asin": "B0CG7W485N",
+     "brand": "Liquid I.V.",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 9,
+     "free": 6,
+     "ad": false,
+     "asin": "B08J2MPF8R",
+     "brand": "Liquid I.V.",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 10,
+     "free": 7,
+     "ad": false,
+     "asin": "B08ZYNSZZT",
+     "brand": "Liquid I.V.",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 11,
+     "free": null,
+     "ad": true,
+     "asin": "B0D4R4YF8J",
+     "brand": "HydroMATE",
+     "me": false,
+     "own": true
+    },
+    {
+     "position": 12,
+     "free": null,
+     "ad": true,
+     "asin": "B0DB28SXX3",
+     "brand": "FlavCity",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 13,
+     "free": null,
+     "ad": true,
+     "asin": "B0CPC4JWP2",
+     "brand": "GHOST",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 14,
+     "free": null,
+     "ad": true,
+     "asin": "B09GKZH254",
+     "brand": "HydroMATE",
+     "me": false,
+     "own": true
+    },
+    {
+     "position": 15,
+     "free": 8,
+     "ad": false,
+     "asin": "B0CXCF4ZLL",
+     "brand": "Liquid I.V.",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 16,
+     "free": 9,
+     "ad": false,
+     "asin": "B0B177N8VP",
+     "brand": "Liquid I.V.",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 17,
+     "free": 10,
+     "ad": false,
+     "asin": "B0B1LN467K",
+     "brand": "Liquid I.V.",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 18,
+     "free": 11,
+     "ad": false,
+     "asin": "B0BQ4ZFNZV",
+     "brand": "Liquid I.V.",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 19,
+     "free": null,
+     "ad": true,
+     "asin": "B0CFHLBCWM",
+     "brand": "Transparent Labs",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 20,
+     "free": null,
+     "ad": true,
+     "asin": "B0B6KQMXHS",
+     "brand": "HydroMATE",
+     "me": true,
+     "own": true
+    },
+    {
+     "position": 21,
+     "free": null,
+     "ad": true,
+     "asin": "B0BX7C6H99",
+     "brand": "ZBiotics",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 22,
+     "free": null,
+     "ad": true,
+     "asin": "B0BMNH9VPC",
+     "brand": "Primal Harvest",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 23,
+     "free": 12,
+     "ad": false,
+     "asin": "B09VCS1YM1",
+     "brand": "Liquid I.V.",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 24,
+     "free": 13,
+     "ad": false,
+     "asin": "B0BQ52JTLS",
+     "brand": "Liquid I.V.",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 25,
+     "free": 14,
+     "ad": false,
+     "asin": "B0H29KWXWB",
+     "brand": "Electrolytes",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 26,
+     "free": 15,
+     "ad": false,
+     "asin": "B0BQ51S5BL",
+     "brand": "Liquid I.V.",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 27,
+     "free": null,
+     "ad": true,
+     "asin": "B0BPN46JQN",
+     "brand": "Gatorlyte",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 28,
+     "free": 16,
+     "ad": false,
+     "asin": "B0BQ4ZJZGK",
+     "brand": "Liquid I.V.",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 29,
+     "free": 17,
+     "ad": false,
+     "asin": "B0FY27G2QX",
+     "brand": "Liquid I.V.",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 30,
+     "free": 18,
+     "ad": false,
+     "asin": "B0FGK417PZ",
+     "brand": "Liquid I.V.",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 31,
+     "free": 19,
+     "ad": false,
+     "asin": "B0DNNMR2CD",
+     "brand": "Liquid I.V.",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 32,
+     "free": 20,
+     "ad": false,
+     "asin": "B0CSMDFQXV",
+     "brand": "Liquid I.V.",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 33,
+     "free": 21,
+     "ad": false,
+     "asin": "B0DNN9WSZB",
+     "brand": "Liquid I.V.",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 34,
+     "free": 22,
+     "ad": false,
+     "asin": "B0B1L5W2FN",
+     "brand": "Liquid I.V.",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 35,
+     "free": 23,
+     "ad": false,
+     "asin": "B08VS3CWB8",
+     "brand": "Liquid",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 36,
+     "free": 24,
+     "ad": false,
+     "asin": "B0D68VQYB1",
+     "brand": "Liquid I.V.",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 37,
+     "free": 25,
+     "ad": false,
+     "asin": "B0DNNC9SWZ",
+     "brand": "Liquid I.V.",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 38,
+     "free": 26,
+     "ad": false,
+     "asin": "B0GLPSYHKJ",
+     "brand": "Electrolytes",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 39,
+     "free": 27,
+     "ad": false,
+     "asin": "B0DB2MCNJ8",
+     "brand": "Liquid I.V.",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 40,
+     "free": 28,
+     "ad": false,
+     "asin": "B0FN8CNG79",
+     "brand": "Liquid I.V.",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 41,
+     "free": 29,
+     "ad": false,
+     "asin": "B0FY26G2YV",
+     "brand": "Liquid I.V.",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 42,
+     "free": 30,
+     "ad": false,
+     "asin": "B0CSQWZPBX",
+     "brand": "Liquid I.V.",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 43,
+     "free": 31,
+     "ad": false,
+     "asin": "B0D78DLXQS",
+     "brand": "Liquid I.V.",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 44,
+     "free": 32,
+     "ad": false,
+     "asin": "B0FCG4MLKF",
+     "brand": "Liquid I.V.",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 45,
+     "free": 33,
+     "ad": false,
+     "asin": "B0F3LHQ5QC",
+     "brand": "Liquid I.V.",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 46,
+     "free": 34,
+     "ad": false,
+     "asin": "B0HQGGZK2C",
+     "brand": "Juicy",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 47,
+     "free": 35,
+     "ad": false,
+     "asin": "B08W3KRLW3",
+     "brand": "Liquid",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 48,
+     "free": 36,
+     "ad": false,
+     "asin": "B0C28V25YR",
+     "brand": "Liquid I.V.",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 49,
+     "free": 37,
+     "ad": false,
+     "asin": "B0FZW3GJSZ",
+     "brand": "Liquid",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 50,
+     "free": 38,
+     "ad": false,
+     "asin": "B08VLLYCW5",
+     "brand": "Liquid I.V.",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 51,
+     "free": 39,
+     "ad": false,
+     "asin": "B0BB551RP7",
+     "brand": "Liquid",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 52,
+     "free": 40,
+     "ad": false,
+     "asin": "B0CBDDYP3D",
+     "brand": "Liquid I.V.",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 53,
+     "free": 41,
+     "ad": false,
+     "asin": "B0H769GDHT",
+     "brand": "Liquid I.V.",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 54,
+     "free": 42,
+     "ad": false,
+     "asin": "B0D78GKY79",
+     "brand": "Liquid",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 56,
+     "free": 44,
+     "ad": false,
+     "asin": "B0DY2F3W8F",
+     "brand": "Liquid I.V.",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 57,
+     "free": 45,
+     "ad": false,
+     "asin": "B08PPX1DVF",
+     "brand": "Liquid I.V.",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 58,
+     "free": 46,
+     "ad": false,
+     "asin": "B094QB6PH6",
+     "brand": "DripDrop",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 59,
+     "free": 47,
+     "ad": false,
+     "asin": "B0H768VG96",
+     "brand": "Liquid I.V.",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 60,
+     "free": 48,
+     "ad": false,
+     "asin": "B0BFBYN78B",
+     "brand": "DripDrop",
+     "me": false,
+     "own": false
+    }
+   ],
+   "winners": [
+    {
+     "asin": "B0CHN5D13P",
+     "brand": "Liquid I.V.",
+     "title": "Liquid I.V. Hydration Electrolytes, Firecracker, 16 Count",
+     "free": 1,
+     "rating": 4.7,
+     "reviews": 9437,
+     "images": 9,
+     "videos": 1,
+     "aplus": 0,
+     "story": 17,
+     "bought": 30000
+    },
+    {
+     "asin": "B01IT9NLHW",
+     "brand": "Liquid I.V.",
+     "title": "Liquid I.V. Hydration Electrolytes, Lemon Lime, 16 Count",
+     "free": 2,
+     "rating": 4.6,
+     "reviews": 106499,
+     "images": 9,
+     "videos": 1,
+     "aplus": 0,
+     "story": 17,
+     "bought": 30000
+    },
+    {
+     "asin": "B08MVDTLKC",
+     "brand": "Liquid I.V.",
+     "title": "Liquid I.V. Hydration Electrolytes, Strawberry, 16 Count",
+     "free": 3,
+     "rating": 4.7,
+     "reviews": 38910,
+     "images": 9,
+     "videos": 1,
+     "aplus": 0,
+     "story": 17,
+     "bought": 20000
+    },
+    {
+     "asin": "B0BQ4G7LY8",
+     "brand": "Liquid I.V.",
+     "title": "Liquid I.V. Sugar Free Hydration Electrolytes, Lemon Lime, 14 Count",
+     "free": 4,
+     "rating": 4.6,
+     "reviews": 8121,
+     "images": 9,
+     "videos": 1,
+     "aplus": 0,
+     "story": 17,
+     "bought": 40000
+    },
+    {
+     "asin": "B0CG7W485N",
+     "brand": "Liquid I.V.",
+     "title": "Liquid I.V. Electrolyte Powder, Signature Variety Pack, 16 Count",
+     "free": 5,
+     "rating": 4.7,
+     "reviews": 7539,
+     "images": 9,
+     "videos": 1,
+     "aplus": 0,
+     "story": 17,
+     "bought": 10000
+    },
+    {
+     "asin": "B08J2MPF8R",
+     "brand": "Liquid I.V.",
+     "title": "Liquid I.V. Hydration + Immune Electrolytes, Tangerine, 14 Count",
+     "free": 6,
+     "rating": 4.7,
+     "reviews": 22426,
+     "images": 9,
+     "videos": 0,
+     "aplus": 0,
+     "story": 17,
+     "bought": 10000
+    },
+    {
+     "asin": "B08ZYNSZZT",
+     "brand": "Liquid I.V.",
+     "title": "Liquid I.V. Hydration Electrolytes, Watermelon, 16 Count",
+     "free": 7,
+     "rating": 4.6,
+     "reviews": 21634,
+     "images": 9,
+     "videos": 1,
+     "aplus": 0,
+     "story": 17,
+     "bought": 10000
+    },
+    {
+     "asin": "B0CXCF4ZLL",
+     "brand": "Liquid I.V.",
+     "title": "Liquid I.V. Hydration Electrolytes, Cotton Candy, 16 Count",
+     "free": 8,
+     "rating": 4.7,
+     "reviews": 3861,
+     "images": 9,
+     "videos": 1,
+     "aplus": 0,
+     "story": 17,
+     "bought": 10000
+    },
+    {
+     "asin": "B0B177N8VP",
+     "brand": "Liquid I.V.",
+     "title": "Liquid I.V. Hydration Electrolytes, Tropical Punch, 16 Count",
+     "free": 9,
+     "rating": 4.7,
+     "reviews": 9618,
+     "images": 9,
+     "videos": 1,
+     "aplus": 0,
+     "story": 17,
+     "bought": 10000
+    },
+    {
+     "asin": "B0B1LN467K",
+     "brand": "Liquid I.V.",
+     "title": "Liquid I.V. Hydration Electrolytes, Golden Cherry, 16 Count",
+     "free": 10,
+     "rating": 4.8,
+     "reviews": 7079,
+     "images": 9,
+     "videos": 1,
+     "aplus": 0,
+     "story": 17,
+     "bought": 10000
+    }
+   ],
+   "where": "Ad #20 only · not in the 47 free results · HydroMATE also buys ads #11, 14 for other packs",
+   "head": "You pay on a rival’s name, but this pack can’t match their pages yet",
+   "todo": [
+    [
+     "layers",
+     "Add A+ content or a Brand Story",
+     "10 of 10 winners have one; your page has neither"
+    ],
+    [
+     "img",
+     "Add images (you have 7)",
+     "10 of 10 winners have more, up to 9"
+    ],
+    [
+     "bid",
+     "Hold the bid on this name",
+     "Their top listing has 106,499 reviews; win generic searches first"
+    ]
+   ],
+   "slow": "Not a page fix: 10 of 10 winners rate higher (4.6–4.8 vs your 4.4). These change slowly, with time and sales, and are part of why this keyword is on hold.",
+   "note": "Compared with 10 free winners. Top 5 shows the same gaps.",
+   "kind_label": "Rival’s brand name · Liquid I.V.",
+   "spot": "Ad #20 only",
+   "ai": {
+    "title": "HydroMATE Electrolytes Powder Variety Pack Bulk Hydration Packets 90 Count",
+    "highlights": "Low sugar, 10 calories, keto friendly, no artificial colors. Sodium, potassium, magnesium plus vitamin C, zinc, B6 and B12.",
+    "title_note": "The title is the official name unchanged because it is already 74 of 75 characters, so the extra facts went into highlights from bullet 4 (low sugar, 10 calories, keto friendly, no artificial colors) and bullet 3 (sodium, potassium, magnesium, vitamin C, zinc, B6, B12).",
+    "aplus": [
+     "Brand Story: who HydroMATE is and why one bulk pack serves whole teams",
+     "What's in every stick: sodium, potassium, magnesium, vitamin C, zinc, B6, B12",
+     "Three-step mixing guide: one stick, 16-32 oz cold water, shake 10 seconds"
+    ],
+    "photos": [
+     "All four flavor sticks laid out beside the full 90-count pack",
+     "Infographic: low sugar, 10 calories, keto friendly, no artificial colors",
+     "Break room or locker shelf stocked with sticks for a team"
+    ],
+    "model": "claude-opus-5-5",
+    "official_name": "HydroMATE Electrolytes Powder Variety Pack Bulk Hydration Packets 90 Count"
+   }
+  },
+  {
+   "id": "hydromate",
+   "kw": "hydromate",
+   "kind": "own",
+   "rival": null,
+   "act": "test",
+   "ready": true,
+   "pos": {
+    "free": null,
+    "ads": [
+     4
+    ],
+    "hidden_free": [
+     1,
+     2,
+     4,
+     6
+    ],
+    "own_free": [
+     3,
+     5,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     24,
+     32
+    ],
+    "own_ads": [
+     1,
+     2,
+     3
+    ],
+    "n_free": 38,
+    "n_ads": 7
+   },
+   "cmp": null,
+   "reads": {
+    "n": 1,
+    "notes": []
+   },
+   "rows": [
+    {
+     "position": 1,
+     "free": null,
+     "ad": true,
+     "asin": "B0D4R4YF8J",
+     "brand": "HydroMATE",
+     "me": false,
+     "own": true
+    },
+    {
+     "position": 2,
+     "free": null,
+     "ad": true,
+     "asin": "B09GKZH254",
+     "brand": "HydroMATE",
+     "me": false,
+     "own": true
+    },
+    {
+     "position": 3,
+     "free": null,
+     "ad": true,
+     "asin": "B0B8MNFNHT",
+     "brand": "HydroMATE",
+     "me": false,
+     "own": true
+    },
+    {
+     "position": 4,
+     "free": null,
+     "ad": true,
+     "asin": "B0B6KQMXHS",
+     "brand": "HydroMATE",
+     "me": true,
+     "own": true
+    },
+    {
+     "position": 7,
+     "free": 3,
+     "ad": false,
+     "asin": "B09GL1RTDD",
+     "brand": "HydroMATE",
+     "me": false,
+     "own": true
+    },
+    {
+     "position": 9,
+     "free": 5,
+     "ad": false,
+     "asin": "B09GL1QCPS",
+     "brand": "HydroMATE",
+     "me": false,
+     "own": true
+    },
+    {
+     "position": 11,
+     "free": 7,
+     "ad": false,
+     "asin": "B0B9PT4WCJ",
+     "brand": "HydroMATE",
+     "me": false,
+     "own": true
+    },
+    {
+     "position": 12,
+     "free": 8,
+     "ad": false,
+     "asin": "B0D4R62BCB",
+     "brand": "HydroMATE",
+     "me": false,
+     "own": true
+    },
+    {
+     "position": 13,
+     "free": 9,
+     "ad": false,
+     "asin": "B0D4R71KXR",
+     "brand": "HydroMATE",
+     "me": false,
+     "own": true
+    },
+    {
+     "position": 14,
+     "free": 10,
+     "ad": false,
+     "asin": "B09C6LPGGB",
+     "brand": "HydroMATE",
+     "me": false,
+     "own": true
+    },
+    {
+     "position": 15,
+     "free": 11,
+     "ad": false,
+     "asin": "B0D4R5ZKSW",
+     "brand": "HydroMATE",
+     "me": false,
+     "own": true
+    },
+    {
+     "position": 16,
+     "free": 12,
+     "ad": false,
+     "asin": "B09GL3RDTD",
+     "brand": "HydroMATE",
+     "me": false,
+     "own": true
+    },
+    {
+     "position": 17,
+     "free": 13,
+     "ad": false,
+     "asin": "B0HNTBYCQC",
+     "brand": "HydroMATE",
+     "me": false,
+     "own": true
+    },
+    {
+     "position": 18,
+     "free": 14,
+     "ad": false,
+     "asin": "B0D4R5V6CR",
+     "brand": "HydroMATE",
+     "me": false,
+     "own": true
+    },
+    {
+     "position": 19,
+     "free": 15,
+     "ad": false,
+     "asin": "B0HNTKN4NF",
+     "brand": "HydroMATE",
+     "me": false,
+     "own": true
+    },
+    {
+     "position": 20,
+     "free": 16,
+     "ad": false,
+     "asin": "B0DQJZS5SZ",
+     "brand": "HydroMATE",
+     "me": false,
+     "own": true
+    },
+    {
+     "position": 21,
+     "free": 17,
+     "ad": false,
+     "asin": "B0D4R622GP",
+     "brand": "HydroMATE",
+     "me": false,
+     "own": true
+    },
+    {
+     "position": 22,
+     "free": 18,
+     "ad": false,
+     "asin": "B09H3GDFK9",
+     "brand": "HydroMATE",
+     "me": false,
+     "own": true
+    },
+    {
+     "position": 23,
+     "free": 19,
+     "ad": false,
+     "asin": "B09H3F21MM",
+     "brand": "HydroMATE",
+     "me": false,
+     "own": true
+    },
+    {
+     "position": 24,
+     "free": 20,
+     "ad": false,
+     "asin": "B0B8MDKD17",
+     "brand": "HydroMATE",
+     "me": false,
+     "own": true
+    },
+    {
+     "position": 25,
+     "free": 21,
+     "ad": false,
+     "asin": "B07W8H81CN",
+     "brand": "NatureWorks",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 26,
+     "free": 22,
+     "ad": false,
+     "asin": "B08F8SQVGZ",
+     "brand": "NatureWorks",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 27,
+     "free": 23,
+     "ad": false,
+     "asin": "B08D6W9KZB",
+     "brand": "NatureWorks",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 28,
+     "free": 24,
+     "ad": false,
+     "asin": "B07SF8GQ2V",
+     "brand": "HydroMATE",
+     "me": false,
+     "own": true
+    },
+    {
+     "position": 29,
+     "free": 25,
+     "ad": false,
+     "asin": "B08D8LTZZV",
+     "brand": "NatureWorks",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 30,
+     "free": 26,
+     "ad": false,
+     "asin": "B07SD7MDY2",
+     "brand": "NatureWorks",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 31,
+     "free": 27,
+     "ad": false,
+     "asin": "B08DQ5J1RM",
+     "brand": "NatureWorks",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 32,
+     "free": 28,
+     "ad": false,
+     "asin": "B07R251JFR",
+     "brand": "NatureWorks",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 33,
+     "free": 29,
+     "ad": false,
+     "asin": "B0G1JQQFQS",
+     "brand": "H2",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 34,
+     "free": 30,
+     "ad": false,
+     "asin": "B0FXQPNKYS",
+     "brand": "Electrolyte",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 35,
+     "free": 31,
+     "ad": false,
+     "asin": "B07R251JFQ",
+     "brand": "NatureWorks",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 36,
+     "free": 32,
+     "ad": false,
+     "asin": "B09GKX9J39",
+     "brand": "HydroMATE",
+     "me": false,
+     "own": true
+    },
+    {
+     "position": 37,
+     "free": 33,
+     "ad": false,
+     "asin": "B0G3WLD69Q",
+     "brand": "Electrolytes",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 38,
+     "free": 34,
+     "ad": false,
+     "asin": "B08XMTTJRH",
+     "brand": "HYDRANT",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 39,
+     "free": 35,
+     "ad": false,
+     "asin": "B0FKMCSMGD",
+     "brand": "Venture Pal",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 40,
+     "free": 36,
+     "ad": false,
+     "asin": "B07QDBKJHS",
+     "brand": "Amazon Basic Care",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 41,
+     "free": 37,
+     "ad": false,
+     "asin": "B0G2522VVT",
+     "brand": "Sugar",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 42,
+     "free": 38,
+     "ad": false,
+     "asin": "B0DGZLLRJG",
+     "brand": "BoxWave",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 43,
+     "free": 39,
+     "ad": false,
+     "asin": "B0DGZF5K76",
+     "brand": "BoxWave",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 44,
+     "free": 40,
+     "ad": false,
+     "asin": "B0DGZGLQ8V",
+     "brand": "BoxWave",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 45,
+     "free": 41,
+     "ad": false,
+     "asin": "B0GQ43NJJP",
+     "brand": "Hydrogen",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 46,
+     "free": 42,
+     "ad": false,
+     "asin": "B081DBYY37",
+     "brand": "Quicksilver Scientific",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 47,
+     "free": null,
+     "ad": true,
+     "asin": "B0DHJ2VZ2L",
+     "brand": "The Absorption Company",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 48,
+     "free": null,
+     "ad": true,
+     "asin": "B0B3S95P87",
+     "brand": "Morning",
+     "me": false,
+     "own": false
+    },
+    {
+     "position": 49,
+     "free": null,
+     "ad": true,
+     "asin": "B0GTRPRJ9G",
+     "brand": "Instant Hydration",
+     "me": false,
+     "own": false
+    }
+   ],
+   "winners": [],
+   "where": "Ad #4 · free #1, 2, 4, 6 are missing from the page: yours is likely one of them, hidden behind your ad · HydroMATE also buys ads #1–3 for other packs",
+   "head": "You already own this search; test whether the brand ads add anything",
+   "todo": [
+    [
+     "test",
+     "Lower brand bids a little for 7 days",
+     "This pack is likely free too, behind your own ad (free #1, 2, 4, 6 are missing), and HydroMATE holds 18 more free slots"
+    ],
+    [
+     "eye",
+     "Then run the check again",
+     "If this pack drops out of the top 3 free results, raise the bids back"
+    ]
+   ],
+   "slow": "",
+   "note": "No listing comparison on your own brand name: the winners are your own products. A listing shows once per page: when it runs as an ad, its free slot isn’t shown, so the free numbers skip.",
+   "kind_label": "Your brand name",
+   "spot": "Ad #4, likely free too behind it"
+  }
+ ],
+ "counts": {
+  "notyet": 0,
+  "hold": 2,
+  "fix": 0,
+  "go": 0,
+  "test": 1,
+  "skip": 0
+ },
+ "sentence": "Hold on 2 keywords and test on 1. Fix the page before running ads on “electrolyte powder packets”.",
+ "headline": "Hold on 2 keywords and test on 1.",
+ "lines": [
+  [
+   "test",
+   "“hydromate”: you pay for a spot you likely already hold for free, behind your own ad. Test a smaller bid before spending more."
+  ],
+  [
+   "hold",
+   "“electrolyte powder packets”: you don’t show up here, and the page isn’t ready for ads yet. Fix first: Add A+ content or a Brand Story."
+  ],
+  [
+   "hold",
+   "“liquid iv”: you pay on a rival’s name, but this pack can’t match their pages yet. Fix first: Add A+ content or a Brand Story."
+  ]
+ ],
+ "tasks": [
+  [
+   "layers",
+   "Add A+ content or a Brand Story",
+   "Helps on 2 of 3 keywords · 90%–100% of winners have one"
+  ],
+  [
+   "img",
+   "Add product images (you have 7)",
+   "Helps on 2 of 3 keywords · 80%–100% of winners have more images"
+  ],
+  [
+   "bid",
+   "Hold bids on “electrolyte powder packets” and “liquid iv”",
+   "Until the fixes above are live"
+  ],
+  [
+   "test",
+   "Lower bids a little for 7 days on “hydromate”",
+   "You likely show up free there too, behind your own ad"
+  ]
+ ],
+ "slow": "Not on this list: 90%–100% of winners rate higher on 2 of 3 keywords. Reviews and star rating aren’t a page fix; they change with time and sales, and they are part of why some keywords are on hold."
+}

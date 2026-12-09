@@ -7,8 +7,16 @@
 *token*
 credentials*
 
-# Saved Datawebot reads from live checks
-data/
+# Saved Datawebot reads. Your own live checks stay on your computer.
+# Only the sample reads below ship with the repo, so the saved checks open without credits.
+data/*
+!data/sample-hydromate/
+!data/amazon-us_*.json
+!data/runs-mvp/
+data/runs-mvp/*
+!data/runs-mvp/B0B6KQMXHS/
+data/runs-mvp/B0B6KQMXHS/*
+!data/runs-mvp/B0B6KQMXHS/20261203T063601_live/
 
 # Python and OS clutter
 __pycache__/
