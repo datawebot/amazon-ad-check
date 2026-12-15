@@ -1,8 +1,8 @@
-# Amazon Ad Check (Pre-Ad Check)
+# Amazon Ad Check
 
 **Before you pay for Amazon ads, check where you stand.**
 
-Paste one Amazon US product link and up to 3 keywords. For each keyword, Pre-Ad Check reads the live search page and the top free listings through [Datawebot](https://github.com/datawebot), then gives you one action.
+Paste one Amazon US product link and up to 3 keywords. For each keyword, Amazon Ad Check reads the live search page and the top free listings through [Datawebot](https://github.com/datawebot), then gives you one action.
 
 It answers two questions per keyword:
 

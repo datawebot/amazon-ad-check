@@ -8,5 +8,5 @@ import { hosted, listenOn } from "./config.ts";
 const app = createApp(serveStatic);
 const { hostname, port } = listenOn();
 serve({ fetch: app.fetch, hostname, port }, (info) => {
-  console.log(`Pre-Ad Check MVP${hosted() ? " (hosted: visitors bring their own key)" : ""}: http://${hostname === "0.0.0.0" ? "localhost" : hostname}:${info.port}/`);
+  console.log(`Amazon Ad Check MVP${hosted() ? " (hosted: visitors bring their own key)" : ""}: http://${hostname === "0.0.0.0" ? "localhost" : hostname}:${info.port}/`);
 });

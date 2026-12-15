@@ -91,7 +91,7 @@ export async function aiDraft(k: Json, me: Product, brand: string): Promise<Draf
   try {
     const res = await fetch(OR_URL, {
       method: "POST", body: JSON.stringify(body), signal: AbortSignal.timeout(AI_TIMEOUT * 1000),
-      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json", "X-Title": "Pre-Ad Check" },
+      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json", "X-Title": "Amazon Ad Check" },
     });
     const text = await res.text();
     if (!res.ok) {

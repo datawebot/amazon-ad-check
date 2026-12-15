@@ -13,4 +13,4 @@ const server = Bun.serve({
   idleTimeout: 255,   // seconds; "Suggest keywords" waits for a Datawebot product read
   maxRequestBodySize: 64 * 1024 + LIMITS.bodyBytes,
 });
-console.log(`Pre-Ad Check MVP${hosted() ? " (hosted: visitors bring their own key)" : ""}: http://${hostname === "0.0.0.0" ? "localhost" : hostname}:${server.port}/`);
+console.log(`Amazon Ad Check MVP${hosted() ? " (hosted: visitors bring their own key)" : ""}: http://${hostname === "0.0.0.0" ? "localhost" : hostname}:${server.port}/`);

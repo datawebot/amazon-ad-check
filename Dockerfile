@@ -1,4 +1,4 @@
-# Pre-Ad Check, hosted mode (Google Cloud Run). No key is built in or read on the server:
+# Amazon Ad Check, hosted mode (Google Cloud Run). No key is built in or read on the server:
 # visitors bring their own Datawebot key, and without one they see the saved example checks.
 FROM oven/bun:1.4.5-slim
 
