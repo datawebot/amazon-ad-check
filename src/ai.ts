@@ -1,11 +1,13 @@
 // AI draft (optional). The rules decide the action. A language model only writes the fix as a draft, from the facts the rules found.
 // It runs through OpenRouter with your own key (BYOK): OPENROUTER_API_KEY, or the file ~/.openrouter/preadcheck.key.
+// Local use only: with HOSTED=1 the OpenRouter key is never read, so the hosted version has no AI draft.
 // The key is sent only in the Authorization header to openrouter.ai and is never printed, saved or sent to the page.
 // Default model: Claude Opus 5.5 at high reasoning effort. OPENROUTER_MODEL and OPENROUTER_EFFORT change them.
 import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import type { Json, Product } from "./datawebot.ts";
+import { hosted } from "./config.ts";
 import { type OnStep } from "./fetchers.ts";
 import { cut, isDict, pyStr, settleAll, strip } from "./py.ts";
 import { GAPNAME, type Gap, type Tip, rich } from "./rules.ts";
@@ -17,6 +19,7 @@ const AI_EFFORT = strip(process.env.OPENROUTER_EFFORT ?? "") || "high";
 const AI_TIMEOUT = 180;
 
 function openrouterKey(): string {
+  if (hosted()) return "";
   let k = strip(process.env.OPENROUTER_API_KEY ?? "");
   if (!k && existsSync(OR_KEY_FILE)) k = strip(readFileSync(OR_KEY_FILE, "utf8"));
   return k;

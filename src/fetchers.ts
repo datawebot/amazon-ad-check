@@ -1,7 +1,7 @@
 // Where the reads come from: Datawebot live, or saved Datawebot answers (no credits).
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { DWError, type Json, dw } from "./datawebot.ts";
+import { DWError, type Json, dw, keyId } from "./datawebot.ts";
 import { ROOT } from "./paths.ts";
 import { capitalize, sleep, strip, swapcase, title, toInt, truthy } from "./py.ts";
 import { TOP, slug } from "./rules.ts";
@@ -29,16 +29,21 @@ export async function retry<T>(fn: () => Promise<T>): Promise<T> {
   }
 }
 
-const PCACHE = new Map<string, [Json, number]>();   // asin -> (answer, time read): "Suggest keywords" and the run share one product read
+// (key id, asin) -> (answer, time read): "Suggest keywords" and the run share one product read.
+// Per key, so one visitor never gets a read another visitor paid for.
+const PCACHE = new Map<string, [Json, number]>();
 const CACHE_SECONDS = 600;
 
-/** Datawebot product read, reused for 10 minutes. Returns [answer, fresh]. */
-export async function readProduct(asin: string): Promise<[Json, boolean]> {
-  const hit = PCACHE.get(asin);
-  if (hit && (Date.now() - hit[1]) / 1000 < CACHE_SECONDS) return [hit[0], false];
-  const ans = await dw({ capability: "product", url: `https://www.amazon.com/dp/${asin}`, format: "raw", max_credits: 1 });
+/** Datawebot product read with this key, reused for 10 minutes. Returns [answer, fresh]. */
+export async function readProduct(asin: string, key: string): Promise<[Json, boolean]> {
+  const ck = `${keyId(key)}:${asin}`;
+  const now = Date.now();
+  const hit = PCACHE.get(ck);
+  if (hit && (now - hit[1]) / 1000 < CACHE_SECONDS) return [hit[0], false];
+  const ans = await dw({ capability: "product", url: `https://www.amazon.com/dp/${asin}`, format: "raw", max_credits: 1 }, key);
   if (!truthy(ans.raw)) throw new DWError("The product page came back empty.");
-  PCACHE.set(asin, [ans, Date.now()]);
+  for (const [k, v] of PCACHE) if ((now - v[1]) / 1000 >= CACHE_SECONDS) PCACHE.delete(k);
+  PCACHE.set(ck, [ans, now]);
   return [ans, true];
 }
 
@@ -54,9 +59,14 @@ export function queryVariant(kw: string, n: number): string {
 export class LiveFetcher implements Fetcher {
   mode = "live" as const;
   raw: Record<string, Json> = {};
+  readonly #key: string;   // private field: not enumerable, so it can't end up in JSON or logs of this object
+
+  constructor(key: string) {
+    this.#key = key;
+  }
 
   async product(asin: string): Promise<Read<Json>> {
-    const [ans, fresh] = await readProduct(asin);
+    const [ans, fresh] = await readProduct(asin, this.#key);
     this.raw[`product_${asin}`] = ans;
     const meta: Meta = { ...(ans.meta || {}) };
     if (!fresh) meta.credits_used = 0;   // already paid when it was first read
@@ -66,7 +76,7 @@ export class LiveFetcher implements Fetcher {
   async search(kw: string, fresh = 0): Promise<Read<Json[]>> {
     // Datawebot gives back the same read for the same query asked again within a few minutes, whatever max_credits is
     // (checked 3 Dec 2026). A re-read changes only the letter case, which Amazon's search ignores, to get a new read.
-    const ans = await dw({ capability: "search", query: queryVariant(kw, fresh), site: "amazon.com", country: "US", format: "raw", max_credits: 5 });
+    const ans = await dw({ capability: "search", query: queryVariant(kw, fresh), site: "amazon.com", country: "US", format: "raw", max_credits: 5 }, this.#key);
     this.raw[`search_${slug(kw)}` + (fresh ? `_reread${fresh}` : "")] = ans;
     const meta: Meta = { ...(ans.meta || {}) };
     meta.request_id = ans.request_id ?? null;

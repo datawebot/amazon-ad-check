@@ -54,9 +54,9 @@ function termType(term: string, brand: string, prefix: string | null): Term {
   return isLongtail(term) ? "longtail" : "root";
 }
 
-export async function suggestKeywords(target: string) {
+export async function suggestKeywords(target: string, key: string) {
   const asin = parseTarget(target);
-  const [ans, fresh] = await readProduct(asin);
+  const [ans, fresh] = await readProduct(asin, key);
   const raw = ans.raw[0];
   const brand = storeBrand(raw);
   const prefixes: [string, string][] = [["brand", brand.toLowerCase()], ...typePrefixes(raw.title, brand).map((p): [string, string] => ["type", p])];
