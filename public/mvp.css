@@ -199,3 +199,7 @@ a{color:var(--pri-d)}[hidden]{display:none!important}
 .qd.none{opacity:.45;border-style:dashed;min-height:88px}.qd.none .empty{display:none}.qd.has{opacity:1;min-height:118px}.qd.has.go{border-color:#93B4F8;background:#F5F8FF!important}.qd.has.test{border-color:#C4B5FD;background:#FAF7FF!important}.qd.has.hold{border-color:#FCD34D;background:#FFFBEB!important}.qd.has.fix{border-color:#FDBA74;background:#FFF7ED!important}.qd .qh p{font-size:15px;font-weight:600;color:var(--ink)}.qd .bchip{font-size:15px}
 .drow{grid-template-columns:84px minmax(0,1fr) 128px 200px}.ddo{font-size:12.5px;color:var(--mut)}.ddo.act{color:var(--ink);font-weight:600}.ddo-act{font-weight:600;color:var(--ink)}.src{flex-basis:100%;margin:2px 0 0;font-size:12.5px;color:var(--mut)}@media (max-width:760px){.drow{grid-template-columns:70px minmax(0,1fr) 98px}.ddo{grid-column:1/-1}}
 .tlink{display:inline-block;margin-top:4px;font-size:12.5px;font-weight:700;color:#1D4ED8;text-decoration:none}.tlink:hover{text-decoration:underline}
+/* bring-your-own-key and demo mode */
+.keybox{display:grid;gap:8px;margin-top:4px}.keybox a{color:var(--pri);font-weight:600}
+.keytools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}.keytools label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.examplenote{margin:0 0 14px;font-size:13px;font-weight:600;color:var(--hold);background:var(--hold-b);border-radius:12px;padding:10px 14px}

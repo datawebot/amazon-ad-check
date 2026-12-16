@@ -1,8 +1,8 @@
-# Amazon Ad Check (Pre-Ad Check)
+# Amazon Ad Check
 
 **Before you pay for Amazon ads, check where you stand.**
 
-Paste one Amazon US product link and up to 3 keywords. For each keyword, Pre-Ad Check reads the live search page and the top free listings through [Datawebot](https://github.com/datawebot), then gives you one action.
+Paste one Amazon US product link and up to 3 keywords. For each keyword, Amazon Ad Check reads the live search page and the top free listings through [Datawebot](https://github.com/datawebot), then gives you one action.
 
 It answers two questions per keyword:
 
@@ -58,6 +58,48 @@ Every product goes through the same written rules, in `src/rules.ts`. There is n
 - A search can come back without its ad block. When that happens and the product shows up for free, the page is read again, up to 2 times, before choosing **SKIP** over **TEST**.
 - A free position below #10 is counted only if a second read confirms it.
 
+## Hosted version
+
+**<https://amazonadcheck.datawebot.dev>**
+
+- **Demo, free.** Without a key, the page opens the example checks: real saved Datawebot reads, run through today's rules at 0 credits. Each example says so at the top.
+- **Your own key, live results.** Paste your own Datawebot key (`dwb_...`, get one at [datawebot.com](https://www.datawebot.com)) to check your own product on your own credits.
+  - The page sends the key only with your own live requests, in the `Authorization` header, over HTTPS.
+  - The server uses it only for that check's calls to `api.datawebot.com`. It never logs it, stores it, or puts it in a result.
+  - The page keeps it in this browser tab only (`sessionStorage`) if you leave "Remember" ticked. **Forget key** clears it.
+- **No AI draft.** The hosted version never reads an OpenRouter key, so the AI draft is off. Run it locally with your own OpenRouter key to get drafts.
+- **Limits.** Per visitor IP: 6 live checks or keyword-idea requests per 10 minutes, 240 API calls per minute. At most 4 live checks at once on one server, one per key. Request bodies are capped at 4 KB, links at 500 characters, keywords at 3 of up to 80 characters each.
+
+### `HOSTED=1`
+
+`HOSTED=1` is the public mode. The Docker image sets it.
+- The server never reads `DATAWEBOT_API_KEY`, `~/.datawebot/preadcheck.key`, `OPENROUTER_API_KEY` or `~/.openrouter/preadcheck.key`, even when they are set.
+- A live request without a visitor key gets `401` and "Add your own Datawebot key".
+- Live checks aren't saved to disk, so one visitor's check never shows up as another's "last live check". The **Example live check** button replays the sample run in the repo.
+- The per-IP rate limits above are on. Without `HOSTED`, the server behaves as before: one check at a time, no rate limits, and the server key still works.
+
+| Env var | Needed | What it does |
+|---|---|---|
+| `HOSTED` | set to `1` by the image | Public mode, as above |
+| `PORT` | set by Cloud Run (8080) | Port to listen on; when set, the server listens on `0.0.0.0` |
+| `HOST` | no | Overrides the listen address |
+| `CLIENT_IP_HEADER` | no | Header with the visitor's IP for rate limits, if a proxy sits in front, e.g. `cf-connecting-ip` behind Cloudflare. Default: the last `X-Forwarded-For` entry, which Cloud Run sets. Only set it if that proxy always overwrites the header. |
+
+No secret is needed.
+
+### Run the container
+
+```bash
+docker build -t amazon-ad-check .
+docker run --rm -p 8080:8080 amazon-ad-check
+```
+
+Open <http://localhost:8080/>. The image runs as the non-root `bun` user, listens on port 8080, and holds no key. `.dockerignore` keeps `.env`, `*.key`, `.git`, `node_modules`, tests and your own saved checks out of it.
+
+**Cloud Run notes.** Live checks run in the background while the page polls `/api/mvp/job`, and jobs live in the instance's memory. So:
+- use instance-based billing (`--no-cpu-throttling`) so the check keeps CPU between polls,
+- keep one instance (`--max-instances=1`) or turn on session affinity (`--session-affinity`), so each poll reaches the instance running its check.
+
 ## Run it locally
 
 You need [Bun](https://bun.sh) 1.4.5 or newer. The same server also runs on Node.js 26.14 (the current LTS) or newer.
@@ -82,7 +124,7 @@ You need [Bun](https://bun.sh) 1.4.5 or newer. The same server also runs on Node
    It uses port 8766. For another port, run `bun src/server.ts 8770`. On Node.js, run `npm install` once, then `node src/node.ts 8766`.
 4. Open <http://localhost:8766/>, paste a product link or ASIN, add 1 to 3 keywords, and click **Run check**.
 
-The server listens on `127.0.0.1` only. Each key is sent only in the `Authorization` header to its own service: the Datawebot key to `api.datawebot.com`, the optional OpenRouter key to `openrouter.ai`. Keys are never printed, never written into results, and never sent to the page. `.gitignore` blocks `.env` and `*.key` files.
+The server listens on `127.0.0.1` only, unless `PORT` or `HOSTED=1` is set (then `0.0.0.0`). If there's no server key, the page asks for your own key instead, as in the hosted version. Each key is sent only in the `Authorization` header to its own service: the Datawebot key to `api.datawebot.com`, the optional OpenRouter key to `openrouter.ai`. Keys are never printed, never written into results, and never sent to the page. `.gitignore` blocks `.env` and `*.key` files.
 
 **Credits.** A check costs:
 - 1 credit for your product page,
@@ -146,7 +188,8 @@ PREADCHECK_AI=0 bun start
 
 | Path | What it is |
 |---|---|
-| `src/app.ts` | [Hono](https://hono.dev) app: serves the page, the saved checks and live checks |
+| `src/app.ts` | [Hono](https://hono.dev) app: serves the page, the saved checks and live checks; per-request keys and limits |
+| `src/config.ts` | `HOSTED` mode, and where the server listens (`PORT`, `HOST`) |
 | `src/server.ts` | Starts the app on Bun (`bun start`) |
 | `src/node.ts` | Starts the same app on Node.js |
 | `src/check.ts` | One check: fetch, rules, result; the last live check replay |
@@ -159,11 +202,12 @@ PREADCHECK_AI=0 bun start
 | `src/py.ts` | Number and date formatting, kept identical to the first (Python) version |
 | `public/index.html` | The app page: form, progress, results |
 | `public/mvp.css` | Styles |
-| `test/` | `bun test`: the saved checks still render exactly as the Python version did |
+| `test/` | `bun test`: the saved checks still render exactly as the Python version did; hosted mode, keys and limits |
+| `Dockerfile` | The hosted image (`HOSTED=1`, port 8080, non-root) |
 
 ## Limits
 
 - Amazon US only, read from a US delivery address. Results can change with the time of day and the address.
 - One read per page. In an overnight test (122 reads of 3 searches, 2–3 Dec 2026) the action for each keyword stayed the same in every read, while winners in slots 6–10 changed from read to read.
 - "Sold in past month" figures come from Amazon's public badges. They are not search volume.
-- This is a hackathon MVP. It isn't a hosted service.
+- This is a hackathon MVP. The hosted version at <https://amazonadcheck.datawebot.dev> runs on your own Datawebot key, with free example checks for everyone else. It has no accounts and keeps nothing between visits.

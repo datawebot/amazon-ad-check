@@ -2,7 +2,7 @@
   "name": "amazon-ad-check",
   "version": "0.2.0",
   "private": true,
-  "description": "Pre-Ad Check: before you pay for Amazon ads, check where you stand. One product link, up to 3 keywords, one action each. Built on Datawebot.",
+  "description": "Amazon Ad Check: before you pay for Amazon ads, check where you stand. One product link, up to 3 keywords, one action each. Built on Datawebot.",
   "license": "UNLICENSED",
   "type": "module",
   "packageManager": "bun@1.4.5",

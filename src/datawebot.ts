@@ -1,9 +1,12 @@
 // Datawebot client and the page-record helpers the rules read.
-// The key comes from DATAWEBOT_API_KEY or ~/.datawebot/preadcheck.key. It is sent only in the
-// Authorization header to api.datawebot.com and is never printed, saved or sent to the page.
+// Every call takes the key it should use. Locally that is the visitor's own key (sent by the page) or the server key from
+// DATAWEBOT_API_KEY or ~/.datawebot/preadcheck.key. With HOSTED=1 the server key is never read: only the visitor's key.
+// A key is sent only in the Authorization header to api.datawebot.com and is never printed, saved or sent to the page.
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { hosted } from "./config.ts";
 import { type Json, isDict, lenOf, pyStr, sleep, split, strip, truthy } from "./py.ts";
 
 export type { Json };
@@ -18,31 +21,37 @@ export class DWError extends Error {
   }
 }
 
-export function apiKey(): string {
+/** The server's own key, for local use only. Always "" with HOSTED=1: the env var and key file are not even read. */
+export function serverKey(): string {
+  if (hosted()) return "";
   let k = strip(process.env.DATAWEBOT_API_KEY ?? "");
   if (!k && existsSync(KEY_FILE)) k = strip(readFileSync(KEY_FILE, "utf8"));
-  if (!k) throw new DWError(`No Datawebot API key. Set DATAWEBOT_API_KEY or save it to ${KEY_FILE}.`);
   return k;
 }
 
-export function hasKey(): boolean {
-  try {
-    apiKey();
-    return true;
-  } catch {
-    return false;
-  }
+export const hasServerKey = () => Boolean(serverKey());
+
+/** A visitor's key, as typed in the page. Datawebot keys start with dwb_. */
+export const KEY_RE = /^dwb_[A-Za-z0-9_\-]{8,200}$/;
+
+/** A short, one-way id for a key: for per-key limits and caches, so the key itself is never kept as a map key. */
+export const keyId = (key: string) => createHash("sha256").update(key).digest("hex").slice(0, 16);
+
+/** Removes a key from text that may be shown or logged (an error message, say), just in case it was echoed back. */
+export function scrub(text: string, key: string | null | undefined): string {
+  return key ? text.split(key).join("dwb_…") : text;
 }
 
 /** err.get(name, "") as Python printed it */
 const field = (o: Json, name: string) => (isDict(o) && name in o ? pyStr(o[name]) : "");
 
-async function http(method: string, url: string, body?: unknown): Promise<Json> {
+async function http(method: string, url: string, key: string, body?: unknown): Promise<Json> {
+  if (!key) throw new DWError("No Datawebot key for this request.");
   const res = await fetch(url, {
     method,
     body: body === undefined ? undefined : JSON.stringify(body),
     headers: {
-      Authorization: `Bearer ${apiKey()}`, "Content-Type": "application/json",
+      Authorization: `Bearer ${key}`, "Content-Type": "application/json",
       Accept: "application/json", "User-Agent": "pre-ad-check-prototype/0.1",
     },
     signal: AbortSignal.timeout(90_000),
@@ -54,23 +63,23 @@ async function http(method: string, url: string, body?: unknown): Promise<Json> 
       const j = JSON.parse(text);
       err = isDict(j) && isDict(j.error) ? j.error : {};
     } catch {}
-    throw new DWError(strip(`Datawebot ${res.status} ${field(err, "code")}: ${field(err, "message")}`));
+    throw new DWError(scrub(strip(`Datawebot ${res.status} ${field(err, "code")}: ${field(err, "message")}`), key));
   }
   return JSON.parse(text);
 }
 
 /** POST a request and poll until it is done. Returns the answer JSON. */
-export async function dw(body: Json, timeout = 150): Promise<Json> {
-  let ans = await http("POST", API, body);
+export async function dw(body: Json, key: string, timeout = 150): Promise<Json> {
+  let ans = await http("POST", API, key, body);
   const t0 = Date.now();
   while (ans?.status === "working") {
     if ((Date.now() - t0) / 1000 > timeout) throw new DWError("Datawebot took too long; try again.");
     await sleep(1000 * Math.max(2, Math.min(10, ans.check_after_seconds || 3)));
-    ans = await http("GET", `${API}/${ans.request_id}`);
+    ans = await http("GET", `${API}/${ans.request_id}`, key);
   }
   if (ans?.status === "failed") {
     const err = ans.error || {};
-    throw new DWError(`Datawebot failed: ${field(err, "code")} ${field(err, "message")}`);
+    throw new DWError(scrub(`Datawebot failed: ${field(err, "code")} ${field(err, "message")}`, key));
   }
   return ans;
 }

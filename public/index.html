@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Pre-Ad Check</title>
+<title>Amazon Ad Check</title>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="mvp.css?v=1350">
+<link rel="stylesheet" href="mvp.css?v=1351">
 </head>
 <body>
 <header class="appbar"><div class="in">
-  <div class="logo"><i>P</i>Pre-Ad Check</div>
+  <div class="logo"><i>A</i>Amazon Ad Check</div>
   <span class="daytag">Day 1 check</span>
   <span class="spacer"></span>
   <button class="ghost" id="newcheck" type="button" hidden>
@@ -46,14 +46,27 @@
         <div class="sugg" id="sugg" hidden aria-live="polite"></div>
         <p class="err" id="kw-err" hidden></p>
       </fieldset>
+      <div class="keybox" id="keybox" hidden>
+        <label class="lbl" for="dwkey">Your Datawebot key</label>
+        <div class="inp">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8M17 6l3 3M14.5 8.5l2 2"/></svg>
+          <input id="dwkey" type="password" placeholder="dwb_…" autocomplete="off" spellcheck="false" aria-describedby="key-hint key-err">
+        </div>
+        <p class="hint" id="key-hint">A live check runs on your own Datawebot credits. Your key goes only with your own requests, over HTTPS. The server uses it for that check and doesn’t store it. <a href="https://www.datawebot.com" target="_blank" rel="noopener">Get a key at datawebot.com</a></p>
+        <div class="keytools">
+          <label class="hint"><input type="checkbox" id="keyremember" checked> Remember it in this browser tab only</label>
+          <button class="ghost sm" type="button" id="keyforget">Forget key</button>
+        </div>
+        <p class="err" id="key-err" hidden></p>
+      </div>
       <div class="formfoot">
         <span class="est" id="est">Up to <b>46 credits</b> · usually 2–5 minutes</span>
         <button class="btn" type="submit" id="run">Run check</button>
       </div>
     </form>
-    <p class="keynote" id="keynote" hidden>No Datawebot key on this computer, so live checks are off. The saved checks below still work.</p>
+    <p class="keynote" id="keynote" hidden>No Datawebot key yet, so you’re in demo mode. The examples below are real saved Datawebot reads, free to open. Add your own key above to check your own product.</p>
     <div class="saved">
-      <span class="mut">Or open a saved check (no credits):</span>
+      <span class="mut">Or open an example check (saved reads, no credits):</span>
       <button class="chipbtn" type="button" data-saved="hydromate">HydroMATE · 2 Dec</button>
       <button class="chipbtn" type="button" data-saved="cetaphil">Cetaphil · 1 Dec</button>
       <button class="chipbtn" type="button" id="lastbtn" hidden>Last live check</button>
@@ -80,6 +93,7 @@
 <script>
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const keyStore = {get(){try{return sessionStorage.getItem('dwb-key') || ''}catch(e){return ''}}, set(v){try{sessionStorage.setItem('dwb-key', v)}catch(e){}}, clear(){try{sessionStorage.removeItem('dwb-key')}catch(e){}}};
 const screens = {start: $('#start'), progress: $('#progress'), result: $('#result'), error: $('#errbox')};
 function show(name){ Object.entries(screens).forEach(([k, el]) => el.hidden = k !== name); $('#newcheck').hidden = name !== 'result'; window.scrollTo({top: 0}); }
 
@@ -97,8 +111,12 @@ function route(){
   }
   window.scrollTo({top: 0, behavior: 'instant'});
 }
-function showResult(html){
-  screens.result.innerHTML = html; show('result');
+function showResult(html, example){
+  screens.result.innerHTML = html;
+  if (example) { const b = document.createElement('p'); b.className = 'examplenote';
+    b.textContent = 'Example result from saved Datawebot reads (' + example + '). It cost nothing and is not about your product.' + (serverKey ? '' : ' Add your own Datawebot key to check yours.');
+    screens.result.prepend(b); }
+  show('result');
   $$('.vtab').forEach(t => t.addEventListener('click', () => {
     const first = $('.cpanel'); location.hash = t.dataset.v === 'c' ? 'c-' + (first ? first.dataset.k : '') : t.dataset.v; }));
   const boxes = $$('[data-task]');
@@ -120,10 +138,36 @@ function estimate(){
 kwInputs.forEach(i => i.addEventListener('input', estimate));
 function fieldError(id, msg){ const el = $(id); el.textContent = msg || ''; el.hidden = !msg; }
 
-let liveOk = true;
+/* ---------- the visitor's own Datawebot key (BYOK): kept in this tab only, sent only with live requests */
+let liveOk = true, serverKey = false, hosted = false;
+const keyInput = $('#dwkey');
+function visitorKey(){ return keyInput.value.trim(); }
+function authHeaders(extra){ const h = Object.assign({}, extra || {}); const k = visitorKey(); if (k) h.Authorization = 'Bearer ' + k; return h; }
+function keyChanged(){
+  fieldError('#key-err', '');
+  if ($('#keyremember').checked && visitorKey()) keyStore.set(visitorKey()); else keyStore.clear();
+  $('#keynote').hidden = serverKey || !!visitorKey();
+}
+keyInput.value = keyStore.get();
+keyInput.addEventListener('input', keyChanged);
+$('#keyremember').addEventListener('change', keyChanged);
+$('#keyforget').addEventListener('click', () => { keyInput.value = ''; keyStore.clear(); keyChanged(); keyInput.focus(); });
+function needKey(){
+  if (serverKey || visitorKey()) return false;
+  fieldError('#key-err', 'Add your own Datawebot key (it starts with dwb_) to run a live check. The example checks below are free.');
+  keyInput.focus(); return true;
+}
 fetch('/api/status').then(r => r.json()).then(s => {
-  liveOk = !!s.key; $('#keynote').hidden = liveOk; $('#run').disabled = !liveOk; $('#suggestbtn').disabled = !liveOk;
-}).catch(() => { liveOk = false; $('#keynote').hidden = false; $('#keynote').textContent = 'The local server is not answering. Start it with: bun start'; $('#run').disabled = true; $('#suggestbtn').disabled = true; });
+  serverKey = !!s.key; hosted = !!s.hosted;
+  $('#keybox').hidden = serverKey; $('#keynote').hidden = serverKey || !!visitorKey();
+}).catch(() => { liveOk = false; $('#keynote').hidden = false; $('#keynote').textContent = 'The server is not answering. Locally, start it with: bun start'; $('#run').disabled = true; $('#suggestbtn').disabled = true; });
+function apiError(j){
+  if (j.field === 'url') fieldError('#url-err', j.error);
+  else if (j.field === 'keywords') fieldError('#kw-err', j.error);
+  else if (j.field === 'key') { $('#keybox').hidden = false; fieldError('#key-err', j.error); keyInput.focus(); }
+  else return false;
+  return true;
+}
 
 /* ---------- keyword ideas from Amazon's search box */
 const suggBtn = $('#suggestbtn'), sugg = $('#sugg');
@@ -168,27 +212,29 @@ suggBtn.addEventListener('click', async () => {
   const url = $('#url').value.trim();
   if (!url) { fieldError('#url-err', 'Paste the product link first, then ask for keyword ideas.'); $('#url').focus(); return; }
   fieldError('#url-err', ''); fieldError('#kw-err', '');
+  if (needKey()) return;
   const label = suggBtn.innerHTML; suggBtn.disabled = true; suggBtn.textContent = 'Reading your product…';
   try {
-    const r = await fetch('/api/mvp/suggest?url=' + encodeURIComponent(url)); const j = await r.json();
-    if (!r.ok) { if (j.field === 'url') fieldError('#url-err', j.error); else fieldError('#kw-err', j.error); return; }
+    const r = await fetch('/api/mvp/suggest?url=' + encodeURIComponent(url), {headers: authHeaders()}); const j = await r.json();
+    if (!r.ok) { if (!apiError(j)) fieldError('#kw-err', j.error); return; }
     renderSugg(j);
-  } catch (e) { fieldError('#kw-err', 'The local server is not answering.'); }
+  } catch (e) { fieldError('#kw-err', 'The server is not answering.'); }
   finally { suggBtn.innerHTML = label; suggBtn.disabled = !liveOk; }
 });
 
 fetch('/api/mvp/last').then(r => r.ok ? r.json() : null).then(j => {
   if (!j) return;
-  const b = $('#lastbtn'); b.hidden = false; b.textContent = 'Last live check · ' + j.when;
-  b.onclick = () => showResult(j.html);
+  const b = $('#lastbtn'); b.hidden = false; b.textContent = (hosted ? 'Example live check · ' : 'Last live check · ') + j.when;
+  const example = hosted ? 'live check of ' + j.when : '';
+  b.onclick = () => showResult(j.html, example);
   if (!$('#url').value) { $('#url').value = j.url; j.keywords.forEach((k, i) => { if (kwInputs[i]) kwInputs[i].value = k; }); estimate(); }
-  if (/^#(a|b|c)/.test(location.hash)) showResult(j.html);
+  if (/^#(a|b|c)/.test(location.hash)) showResult(j.html, example);
 }).catch(() => {});
 
 $$('[data-saved]').forEach(b => b.addEventListener('click', async () => {
   b.disabled = true;
   try { const r = await fetch('/api/mvp/saved?name=' + b.dataset.saved); const j = await r.json();
-        if (!r.ok) throw new Error(j.error || 'Could not open the saved check'); showResult(j.html); }
+        if (!r.ok) throw new Error(j.error || 'Could not open the saved check'); showResult(j.html, j.label || b.textContent); }
   catch (e) { $('#errmsg').textContent = e.message; show('error'); }
   b.disabled = false;
 }));
@@ -198,14 +244,14 @@ $('#form').addEventListener('submit', async ev => {
   const url = $('#url').value.trim(), kws = keywords();
   fieldError('#url-err', url ? '' : 'Paste an amazon.com product link or an ASIN.');
   fieldError('#kw-err', kws.length ? '' : 'Add at least one keyword.');
-  if (!url || !kws.length) return;
+  if (!url || !kws.length || needKey()) return;
   $('#run').disabled = true;
   try {
-    const r = await fetch('/api/mvp/check', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({url, keywords: kws})});
+    const r = await fetch('/api/mvp/check', {method: 'POST', headers: authHeaders({'Content-Type': 'application/json'}), body: JSON.stringify({url, keywords: kws})});
     const j = await r.json();
-    if (!r.ok) { if (j.field === 'url') fieldError('#url-err', j.error); else if (j.field === 'keywords') fieldError('#kw-err', j.error); else { $('#errmsg').textContent = j.error; show('error'); } return; }
+    if (!r.ok) { if (!apiError(j)) { $('#errmsg').textContent = j.error; show('error'); } return; }
     track(j.job, url, kws);
-  } catch (e) { $('#errmsg').textContent = 'The local server is not answering.'; show('error'); }
+  } catch (e) { $('#errmsg').textContent = 'The server is not answering.'; show('error'); }
   finally { $('#run').disabled = !liveOk; }
 });
 

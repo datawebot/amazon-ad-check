@@ -1,0 +1,29 @@
+# Never send secrets or local state into the image.
+.git
+.gitignore
+.env
+.env.*
+**/*.key
+**/*.pem
+**/*secret*
+**/*token*
+**/credentials*
+node_modules
+test
+coverage
+.cache
+*.log
+.DS_Store
+Dockerfile
+.dockerignore
+
+# Only the sample reads that ship with the repo. Your own saved live checks stay on your computer
+# (otherwise the hosted page would show them to everyone as the "example live check").
+data/*
+!data/sample-hydromate/
+!data/amazon-us_*.json
+!data/runs-mvp/
+data/runs-mvp/*
+!data/runs-mvp/B0B6KQMXHS/
+data/runs-mvp/B0B6KQMXHS/*
+!data/runs-mvp/B0B6KQMXHS/20261203T063601_live/
