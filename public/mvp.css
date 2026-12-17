@@ -203,3 +203,4 @@ a{color:var(--pri-d)}[hidden]{display:none!important}
 .keybox{display:grid;gap:8px;margin-top:4px}.keybox a{color:var(--pri);font-weight:600}
 .keytools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}.keytools label{display:flex;align-items:center;gap:6px;cursor:pointer}
 .examplenote{margin:0 0 14px;font-size:13px;font-weight:600;color:var(--hold);background:var(--hold-b);border-radius:12px;padding:10px 14px}
+.sitefoot{max-width:1240px;margin:0 auto;padding:20px 16px 36px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 10px;font-size:13px;color:var(--mut);border-top:1px solid var(--line)}.sitefoot a{color:var(--mut)}.sitefoot a:hover{color:var(--pri-d)}
