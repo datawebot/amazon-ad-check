@@ -2,8 +2,8 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, join, relative } from "node:path";
 import { addAiDrafts } from "./ai.ts";
-import { DWError, type Json, brandFromTitle, dec, normProduct, num } from "./datawebot.ts";
-import { type Fetcher, type Meta, type OnStep, SavedFetcher, confirmSearch, list, retry } from "./fetchers.ts";
+import { DWError, type Json, brandFromTitle, codeOf, dec, normProduct, num } from "./datawebot.ts";
+import { type Fetcher, type Meta, type OnStep, PARALLEL_READS, SavedFetcher, confirmSearch, list, retry } from "./fetchers.ts";
 import { ROOT, RUNS } from "./paths.ts";
 import { WS, nowIsoUtc, round, settleAll, stampUtc, strip, toInt, truthy } from "./py.ts";
 import {
@@ -11,6 +11,9 @@ import {
   summary, titleTips, wordsFor,
 } from "./rules.ts";
 
+/** The share of a keyword's winner pages that must be read before a live check gives advice on it. */
+const MIN_READ = 0.6;
+const REFUSALS = new Set(["insufficient_credits", "unauthorized"]);
 const SPACES = new RegExp(`[${WS}]+`, "g");
 const WINNER_KEYS = ["asin", "brand", "title", "free", "rating", "reviews", "images", "videos", "aplus", "story", "bought",
   "story_imgs", "story_text", "aplus_imgs", "aplus_text"];
@@ -49,7 +52,10 @@ export async function runCheck(target: string, keywords: string[], fetcher: Fetc
       throw new DWError(`Couldn’t read the product page just now (${err.message}). Nothing is charged for a failed read; try again in a minute.`);
     throw err;
   }
-  const searches = new Map<string, Json[]>(), failed: string[] = [], reread: Record<string, Json> = {}, freeOnce: Record<string, number | null> = {};
+  const searches = new Map<string, Json[]>(), failed: string[] = [], thin: string[] = [], reread: Record<string, Json> = {}, freeOnce: Record<string, number | null> = {};
+  // A refusal that will repeat for every read (no credits left, key no longer valid): shown as the reason if nothing could be advised.
+  let refused: DWError | null = null;
+  const note = (err: DWError) => { if (REFUSALS.has(codeOf(err.message))) refused ??= err; };
   for (const [k, f] of fs) {
     try {
       const [rows, ms, notes, once] = await f;
@@ -64,9 +70,11 @@ export async function runCheck(target: string, keywords: string[], fetcher: Fetc
         throw err;
       }
       failed.push(k);
+      note(err);
       onStep(`Couldn’t search “${k}” just now; skipped (${err.message})`, { phase: 1 });
     }
   }
+  if (!searches.size && refused) throw refused;
   if (!searches.size) throw new DWError("None of the searches could be read just now. Nothing is charged for a failed read; try again in a minute.");
   const me = normProduct(meRaw);
   me.asin = asin;
@@ -97,13 +105,14 @@ export async function runCheck(target: string, keywords: string[], fetcher: Fetc
   if (todo.length) {
     onStep(`Reading ${todo.length} winner pages (the top free listings of each non-brand keyword)`, { phase: 2, done: 0, total: todo.length });
     let done = 0;
-    const res = await settleAll(todo, 8, async (a) => {
+    const res = await settleAll(todo, PARALLEL_READS, async (a) => {
       try {
         const [raw, meta] = await retry(() => fetcher.product(a));
         got(meta);
         pages[a] = raw;
       } catch (err) {
         if (!(err instanceof DWError)) throw err;
+        note(err);
       }
       done += 1;
       onStep(null, { phase: 2, done, total: todo.length });
@@ -134,6 +143,12 @@ export async function runCheck(target: string, keywords: string[], fetcher: Fetc
       if (w.reviews === null) w.reviews = num(r.reviews);
       ws.push(w);
     }
+    // Too few winner pages is not "no gap": without this, a keyword with 0 to 2 pages read counted as ready for ads.
+    if (fetcher.mode === "live" && p.kind !== "own" && p.winRows.length >= 3 && ws.length < Math.ceil(p.winRows.length * MIN_READ)) {
+      thin.push(k);
+      onStep(`“${k}”: only ${ws.length} of ${p.winRows.length} winner pages could be read, too few for advice`, { phase: 3 });
+      continue;
+    }
     let cmp: Json = null;
     if (p.kind !== "own" && ws.length >= 3) {
       const [t, thr, gaps] = compare(me, ws);
@@ -155,6 +170,9 @@ export async function runCheck(target: string, keywords: string[], fetcher: Fetc
     Object.assign(kwr, wordsFor(kwr, me, brand, floor));
     results.push(kwr);
   }
+  if (!results.length && refused) throw refused;
+  if (!results.length)
+    throw new DWError(`Too few of the winners’ pages could be read to give advice. The pages that were read used ${credits} credits; try again in a few minutes.`);
   if (fetcher.mode === "live") await addAiDrafts(results, me, brand, onStep);
   const asOfs = metas.map((m) => m.as_of).filter(truthy) as string[];
   const asOf = asOfs.length ? asOfs.reduce((a, b) => (b < a ? b : a)) : null;
@@ -167,7 +185,7 @@ export async function runCheck(target: string, keywords: string[], fetcher: Fetc
     },
     as_of: asOf, ran_at: nowIsoUtc(), seconds: round((Date.now() - t0) / 1000), credits,
     credits_left: [...metas].reverse().find((m) => m.credits_left !== null && m.credits_left !== undefined)?.credits_left ?? null,
-    keywords_failed: failed, floor, keywords: [...results].sort((a, b) => ORDER.indexOf(a.act) - ORDER.indexOf(b.act)),
+    keywords_failed: failed, keywords_thin: thin, floor, keywords: [...results].sort((a, b) => ORDER.indexOf(a.act) - ORDER.indexOf(b.act)),
   };
   Object.assign(res, summary(res));
   if (save) res.saved_to = saveRun(res, fetcher.raw ?? {});
