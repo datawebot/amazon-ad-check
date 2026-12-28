@@ -14,7 +14,7 @@ import { secureHeaders } from "hono/secure-headers";
 import { aiOn } from "./ai.ts";
 import { lastLive, runCheck } from "./check.ts";
 import { hosted } from "./config.ts";
-import { DWError, KEY_FILE, KEY_RE, hasServerKey, keyId, scrub, serverKey } from "./datawebot.ts";
+import { DWError, KEY_FILE, KEY_RE, codeOf, creditsLeft, hasServerKey, keyId, scrub, serverKey } from "./datawebot.ts";
 import { LiveFetcher, UnknownSaved, savedSet } from "./fetchers.ts";
 import { ROOT } from "./paths.ts";
 import { type Json, errText, round, strip } from "./py.ts";
@@ -23,11 +23,19 @@ import { InputError, parseTarget } from "./rules.ts";
 import { suggestKeywords } from "./suggest.ts";
 
 type Job = { status: "running" | "done" | "error"; steps: { msg: string; t: number }[]; phase: number; done?: number | null; total?: number;
-  html?: string; credits?: number; seconds?: number; error?: string };
+  html?: string; credits?: number; seconds?: number; error?: string; buy_url?: string; field?: string };
 type ServeStatic = (o: { root: string }) => MiddlewareHandler;
 
 export const GET_KEY = "https://www.datawebot.com";
-export const NEED_KEY = `Add your own Datawebot key (it starts with dwb_) to run a live check. Get one at ${GET_KEY}. The example checks below are free.`;
+export const BUY_CREDITS = "https://www.datawebot.com/dashboard?view=billing";
+const OUT_OF_CREDITS = "Your Datawebot account doesn’t have enough credits for this check. Add credits, then run it again.";
+const KEY_ENDED = "Datawebot didn’t accept this key. It may have expired: sign in again, or paste a current key.";
+export const NEED_KEY = `Add your own Datawebot key (it starts with dwb_), or sign in with your email, to run a live check. Get a key at ${GET_KEY}. The example checks below are free.`;
+
+/** The steps we count. One log line each: the step and the campaign tag, never an email, key, product, keyword or IP. */
+const EVENTS = new Set(["opened", "example_opened", "signin_started", "signed_in", "signin_failed"]);
+const tag = (v: unknown) => (typeof v === "string" && /^[\w.-]{1,60}$/.test(v) ? v : undefined);
+const logEvent = (event: string, more: Json = {}) => { if (hosted()) console.log(JSON.stringify({ app: "amazon-ad-check", event, ...more })); };
 
 // Limits for a public endpoint. Bodies and inputs are always capped; rate and concurrency limits are per visitor IP.
 export const LIMITS = {
@@ -100,8 +108,13 @@ export function createApp(serveStatic: ServeStatic) {
       [job.credits, job.seconds] = [res.credits, res.seconds];
       step(`Done in ${res.seconds} s · ${res.credits} credits`, { phase: 3 });
       job.status = "done";
+      logEvent("check_finished", { keywords: keywords.length, advised: (res.keywords as Json[]).length, credits: res.credits, seconds: res.seconds });
     } catch (ex) {
-      [job.status, job.error] = ["error", scrub(errText(ex), key)];
+      const msg = scrub(errText(ex), key), code = codeOf(msg);
+      [job.status, job.error] = ["error", code === "insufficient_credits" ? OUT_OF_CREDITS : code === "unauthorized" ? KEY_ENDED : msg];
+      if (code === "unauthorized") job.field = "key";
+      if (code === "insufficient_credits") job.buy_url = BUY_CREDITS;
+      logEvent(code === "insufficient_credits" ? "out_of_credits" : "check_failed", { code });
     } finally {
       running.delete(keyId(key));
     }
@@ -144,6 +157,21 @@ export function createApp(serveStatic: ServeStatic) {
   app.get("/api/status", (c) => c.json(hosted()
     ? { hosted: true, key: false, ai: false, get_key: GET_KEY }
     : { hosted: false, key: hasServerKey(), ai: aiOn(), key_file: KEY_FILE, get_key: GET_KEY }));
+
+  app.post("/api/event", async (c) => {
+    const b: Json = await c.req.json().catch(() => null);
+    if (!b || !EVENTS.has(b.event)) return c.json({ error: "unknown event" }, 400);
+    logEvent(b.event, { source: tag(b.source), campaign: tag(b.campaign) });
+    return c.body(null, 204);
+  });
+
+  app.get("/api/credits", (c) => withKey(c, async (key) => {
+    try {
+      return c.json({ credits: await creditsLeft(key) });
+    } catch {
+      return c.json({ credits: null }, 502);
+    }
+  }));
 
   app.get("/api/mvp/job", (c) => {
     const j = jobs.get(c.req.query("id") ?? "");

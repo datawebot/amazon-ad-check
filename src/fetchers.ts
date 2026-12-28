@@ -18,8 +18,27 @@ export interface Fetcher {
   search(kw: string, fresh?: number): Promise<Read<Json[]>>;
 }
 
+/** Product pages read at once. A free Datawebot account may run 5 Jobs at a time; one is left for the account's other work. */
+export const PARALLEL_READS = 4;
+/** Waits between tries when the account's Job limit refuses a read. Nothing ran and nothing is charged. */
+export const BUSY = { waitMs: 5000, tries: 12 };
+const busy = (ex: unknown) => ex instanceof DWError && /\b(job_limit|wallet_busy)\b/.test(ex.message);
+
+/** Waits for a free Job slot when the account is at its limit, so a refused read is never dropped from the comparison. */
+async function whenFree<T>(fn: () => Promise<T>): Promise<T> {
+  for (let i = 0; ; i++) {
+    try {
+      return await fn();
+    } catch (ex) {
+      if (!busy(ex) || i >= BUSY.tries) throw ex;
+      await sleep(BUSY.waitMs);
+    }
+  }
+}
+
 /** Datawebot answers 'source_unavailable' now and then (nothing charged); try once more. */
-export async function retry<T>(fn: () => Promise<T>): Promise<T> {
+export async function retry<T>(read: () => Promise<T>): Promise<T> {
+  const fn = () => whenFree(read);
   try {
     return await fn();
   } catch (ex) {

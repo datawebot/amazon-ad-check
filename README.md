@@ -63,11 +63,14 @@ Every product goes through the same written rules, in `src/rules.ts`. There is n
 **<https://amazonadcheck.datawebot.dev>**
 
 - **Demo, free.** Without a key, the page opens the example checks: real saved Datawebot reads, run through today's rules at 0 credits. Each example says so at the top.
+- **Sign in with your email, live results.** On amazonadcheck.datawebot.dev, **Continue with email** signs you in with Datawebot (OAuth with PKCE) and runs checks on your own credits. The key it gets lasts a day and stays in the browser tab, like a pasted one. Copies on another address use a pasted key.
 - **Your own key, live results.** Paste your own Datawebot key (`dwb_...`, get one at [datawebot.com](https://www.datawebot.com)) to check your own product on your own credits.
   - The page sends the key only with your own live requests, in the `Authorization` header, over HTTPS.
   - The server uses it only for that check's calls to `api.datawebot.com`. It never logs it, stores it, or puts it in a result.
   - The page keeps it in this browser tab only (`sessionStorage`) if you leave "Remember" ticked. **Forget key** clears it.
 - **No AI draft.** The hosted version never reads an OpenRouter key, so the AI draft is off. Run it locally with your own OpenRouter key to get drafts.
+- **Step counts.** The hosted server logs one line per main step (opened, example opened, sign-in, check finished or failed, out of credits) with only the campaign tag, credits and time. No email, key, product, keyword or IP is in those lines.
+- **Small accounts.** Product pages are read 4 at a time and a read refused by the account's Job limit waits and tries again. If fewer than 60% of a keyword's winner pages can be read, that keyword gets no advice.
 - **Limits.** Per visitor IP: 6 live checks or keyword-idea requests per 10 minutes, 240 API calls per minute. At most 4 live checks at once on one server, one per key. Request bodies are capped at 4 KB, links at 500 characters, keywords at 3 of up to 80 characters each.
 
 ### `HOSTED=1`

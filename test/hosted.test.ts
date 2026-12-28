@@ -6,6 +6,8 @@ import { serveStatic } from "@hono/bun";
 import { createApp } from "../src/app.ts";
 import { listenOn } from "../src/config.ts";
 import { hasServerKey, serverKey } from "../src/datawebot.ts";
+import { runCheck } from "../src/check.ts";
+import { BUSY, LiveFetcher } from "../src/fetchers.ts";
 import { ROOT, RUNS } from "../src/paths.ts";
 
 const SERVER_KEY = "dwb_SERVERSIDEsecret0123456789";
@@ -200,5 +202,99 @@ describe("demo mode (no key)", () => {
     expect(((await s.json()) as { html: string }).html).toContain("HydroMATE");
     const last = await app.request("/api/mvp/last");
     expect(last.status).toBe(200);
+  });
+});
+
+describe("free account Job limit", () => {
+  const LIMIT = 5;
+  /** Stands in for an account that may run LIMIT Jobs at once; `down` product pages always fail. */
+  function limited(down: (asin: string) => boolean = () => false) {
+    let active = 0, peak = 0, refused = 0, others = 0;
+    mockFetch();
+    const base = globalThis.fetch;
+    globalThis.fetch = (async (u: string, init?: RequestInit) => {
+      const asin = /\/dp\/([A-Z0-9]{10})/.exec(String(init?.body))?.[1] ?? "";
+      if (active + others >= LIMIT) {
+        refused++;
+        return Response.json({ error: { code: "job_limit", message: "Too many concurrent Jobs: 5 of 5 are still running; wait for one to finish." } }, { status: 429 });
+      }
+      peak = Math.max(peak, ++active);
+      await Bun.sleep(15);
+      active--;
+      return asin && down(asin) ? Response.json({ error: { code: "not_found", message: "gone" } }, { status: 404 }) : base(u, init);
+    }) as typeof fetch;
+    return { peak: () => peak, refused: () => refused, busy: (n: number) => { others = n; } };
+  }
+  const KWS = ["hydromate", "liquid iv", "electrolyte powder packets"];
+  const wait = BUSY.waitMs;
+  afterEach(() => { BUSY.waitMs = wait; });
+
+  test("every winner page is read, with no refusals", async () => {
+    const acc = limited();
+    const res = await runCheck("B0B6KQMXHS", KWS, new LiveFetcher(VISITOR_KEY + "a"), undefined, false);
+    expect(acc.peak()).toBeLessThanOrEqual(LIMIT);
+    expect(acc.refused()).toBe(0);
+    for (const k of (res.keywords as any[]).filter((x) => x.kind !== "own")) expect(k.cmp.n).toBe(k.cmp.asked);
+  });
+
+  test("a read refused while other Jobs run is retried, not dropped", async () => {
+    BUSY.waitMs = 10;
+    const acc = limited();
+    acc.busy(3);
+    const res = await runCheck("B0B6KQMXHS", KWS, new LiveFetcher(VISITOR_KEY + "b"), undefined, false);
+    expect(acc.refused()).toBeGreaterThan(0);
+    for (const k of (res.keywords as any[]).filter((x) => x.kind !== "own")) expect(k.cmp.n).toBe(k.cmp.asked);
+  });
+
+  test("too few winner pages gives no advice instead of 'ready'", async () => {
+    limited((a) => a !== "B0B6KQMXHS");
+    const res = await runCheck("B0B6KQMXHS", KWS, new LiveFetcher(VISITOR_KEY + "c"), undefined, false);
+    expect(res.keywords_thin).toEqual(["liquid iv", "electrolyte powder packets"]);
+    expect((res.keywords as any[]).map((k) => k.kw)).toEqual(["hydromate"]);
+    limited((a) => a !== "B0B6KQMXHS");
+    await expect(runCheck("B0B6KQMXHS", ["liquid iv"], new LiveFetcher(VISITOR_KEY + "d"), undefined, false)).rejects.toThrow("Too few");
+  });
+});
+
+describe("sign-in and step counts", () => {
+  test("client document names itself and returns only to the app", async () => {
+    const r = await createApp(serveStatic).request("/oauth-client.json");
+    const d = (await r.json()) as { client_id: string; redirect_uris: string[] };
+    expect(d.client_id).toBe("https://amazonadcheck.datawebot.dev/oauth-client.json");
+    expect(d.redirect_uris).toEqual(["https://amazonadcheck.datawebot.dev/"]);
+  });
+
+  test("only known steps are logged, and only their tags", async () => {
+    process.env.HOSTED = "1";
+    const app = createApp(serveStatic), lines: string[] = [], log = console.log;
+    const send = (b: unknown) => app.request("/api/event", { method: "POST", headers: { "Content-Type": "application/json", "X-Forwarded-For": ip() }, body: JSON.stringify(b) });
+    console.log = (l: string) => { lines.push(l); };
+    try {
+      expect((await send({ event: "opened", source: "google", campaign: "a b<script>", email: "x@y.z" })).status).toBe(204);
+      expect((await send({ event: "anything" })).status).toBe(400);
+    } finally { console.log = log; }
+    expect(lines.map((l) => JSON.parse(l))).toEqual([{ app: "amazon-ad-check", event: "opened", source: "google" }]);
+  });
+
+  test("an ended sign-in asks for a new one, and credits running out mid-check still links to the credit packs", async () => {
+    process.env.HOSTED = "1";
+    const app = createApp(serveStatic);
+    const run = async (key: string, answer: (c: Call) => Response | undefined) => {
+      mockFetch(answer);
+      const { job } = (await (await check(app, { key, body: { url: "B0B6KQMXHS", keywords: ["liquid iv"] } })).json()) as { job: string };
+      return (await waitJob(app, job)).j;
+    };
+    expect((await run(VISITOR_KEY + "e", () => Response.json({ error: { code: "unauthorized", message: "expired" } }, { status: 401 }))).field).toBe("key");
+    const late = await run(VISITOR_KEY + "f", (c) => c.body.includes('"product"') && !c.body.includes("B0B6KQMXHS")
+      ? Response.json({ error: { code: "insufficient_credits", message: "Out." } }, { status: 402 }) : undefined);
+    expect(late.buy_url).toContain("view=billing");
+  });
+
+  test("running out of credits links to the credit packs", async () => {
+    process.env.HOSTED = "1";
+    mockFetch(() => Response.json({ error: { code: "insufficient_credits", message: "Not enough credits." } }, { status: 402 }));
+    const app = createApp(serveStatic);
+    const { job } = (await (await check(app, { key: VISITOR_KEY })).json()) as { job: string };
+    expect((await waitJob(app, job)).j.buy_url).toBe("https://www.datawebot.com/dashboard?view=billing");
   });
 });

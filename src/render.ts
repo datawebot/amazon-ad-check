@@ -209,6 +209,8 @@ export function render(res: Json): string {
     + "the to-do list stayed the same in every read; winners in slots 6–10 change from read to read.</p>";
   if (truthy(res.keywords_failed))
     head += `<p class="warn">${ic("info", 15)} Couldn’t read ${(res.keywords_failed as string[]).map((x) => "“" + H(x) + "”").join(", ")} this time; run again to include it.</p>`;
+  if (truthy(res.keywords_thin))
+    head += `<p class="warn">${ic("info", 15)} No advice for ${(res.keywords_thin as string[]).map((x) => "“" + H(x) + "”").join(", ")}: too few of the winners’ pages could be read. Run it again in a few minutes.</p>`;
   const nav = '<nav class="views" role="tablist" aria-label="Views">'
     + `<button class="vtab" type="button" role="tab" data-v="a"><span class="l">A</span>${ic("list", 16)}<span class="full">Action plan</span><span class="short">Plan</span></button>`
     + `<button class="vtab" type="button" role="tab" data-v="b"><span class="l">B</span>${ic("grid", 16)}<span class="full">Decision board</span><span class="short">Board</span></button>`

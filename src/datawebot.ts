@@ -12,6 +12,7 @@ import { type Json, isDict, lenOf, pyStr, sleep, split, strip, truthy } from "./
 export type { Json };
 
 export const API = "https://api.datawebot.com/v1/requests";
+const ACCOUNT = "https://api.datawebot.com/v1/account";
 export const KEY_FILE = join(homedir(), ".datawebot", "preadcheck.key");
 
 export class DWError extends Error {
@@ -42,6 +43,9 @@ export function scrub(text: string, key: string | null | undefined): string {
   return key ? text.split(key).join("dwb_…") : text;
 }
 
+/** Datawebot's error code from a DWError message, e.g. insufficient_credits, or "other". */
+export const codeOf = (msg: string) => /Datawebot (?:\d{3}|failed:) ([a-z_]+)/.exec(msg)?.[1] ?? "other";
+
 /** err.get(name, "") as Python printed it */
 const field = (o: Json, name: string) => (isDict(o) && name in o ? pyStr(o[name]) : "");
 
@@ -66,6 +70,12 @@ async function http(method: string, url: string, key: string, body?: unknown): P
     throw new DWError(scrub(strip(`Datawebot ${res.status} ${field(err, "code")}: ${field(err, "message")}`), key));
   }
   return JSON.parse(text);
+}
+
+/** Credits left on the key's account. Free. The page can't ask itself: the API refuses other sites' browser preflights. */
+export async function creditsLeft(key: string): Promise<number | null> {
+  const c = (await http("GET", ACCOUNT, key)).credits;
+  return typeof c === "number" ? c : null;
 }
 
 /** POST a request and poll until it is done. Returns the answer JSON. */

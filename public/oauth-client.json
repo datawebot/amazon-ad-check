@@ -1,0 +1,9 @@
+{
+  "client_id": "https://amazonadcheck.datawebot.dev/oauth-client.json",
+  "client_name": "Amazon Ad Check",
+  "client_uri": "https://amazonadcheck.datawebot.dev/",
+  "redirect_uris": ["https://amazonadcheck.datawebot.dev/"],
+  "grant_types": ["authorization_code"],
+  "response_types": ["code"],
+  "token_endpoint_auth_method": "none"
+}

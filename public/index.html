@@ -15,7 +15,7 @@
 <meta name="twitter:title" content="Amazon Ad Check: should I pay for this ad?">
 <meta name="twitter:description" content="Paste an Amazon US product link and up to three keywords. Get one action per keyword from the live search page: bid, test or fix the listing first.">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="mvp.css?v=1352">
+<link rel="stylesheet" href="mvp.css?v=1353">
 </head>
 <body>
 <header class="appbar"><div class="in">
@@ -57,6 +57,12 @@
         <p class="err" id="kw-err" hidden></p>
       </fieldset>
       <div class="keybox" id="keybox" hidden>
+        <div class="signin" id="signinbox" hidden>
+          <button class="btn" type="button" id="signin">Continue with email</button>
+          <span class="hint">New accounts get 200 free credits, no card. Your product and keywords stay here while you sign in.</span>
+        </div>
+        <p class="signedin" id="signedin" hidden><span id="signedtext">Signed in</span> <button class="ghost sm" type="button" id="signout">Sign out</button></p>
+        <details id="keydetails"><summary>Use a Datawebot key instead</summary>
         <label class="lbl" for="dwkey">Your Datawebot key</label>
         <div class="inp">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8M17 6l3 3M14.5 8.5l2 2"/></svg>
@@ -68,13 +74,14 @@
           <button class="ghost sm" type="button" id="keyforget">Forget key</button>
         </div>
         <p class="err" id="key-err" hidden></p>
+      </details>
       </div>
       <div class="formfoot">
         <span class="est" id="est">Up to <b>46 credits</b> · usually 2–5 minutes</span>
         <button class="btn" type="submit" id="run">Run check</button>
       </div>
     </form>
-    <p class="keynote" id="keynote" hidden>No Datawebot key yet, so you’re in demo mode. The examples below are real saved Datawebot reads, free to open. Add your own key above to check your own product.</p>
+    <p class="keynote" id="keynote" hidden>You’re in demo mode. The examples below are real saved Datawebot reads, free to open. Sign in above to check your own product.</p>
     <div class="saved">
       <span class="mut">Or open an example check (saved reads, no credits):</span>
       <button class="chipbtn" type="button" data-saved="hydromate">HydroMATE · 2 Dec</button>
@@ -95,7 +102,7 @@
     <div class="progfoot"><span id="elapsed">0:00</span><span>Failed reads are not charged</span></div>
   </section>
 
-  <div class="errbox" id="errbox" hidden><p id="errmsg"></p><button class="ghost" type="button" id="errback">Back to the form</button></div>
+  <div class="errbox" id="errbox" hidden><p id="errmsg"></p><a class="btn" id="buy" target="_blank" rel="noopener" hidden>Add credits</a><button class="ghost" type="button" id="errback">Back to the form</button></div>
 
   <section id="result" hidden></section>
 </main>
@@ -106,6 +113,12 @@
   <a href="https://github.com/datawebot/amazon-ad-check">Code on GitHub (MIT)</a>
   <span aria-hidden="true">·</span>
   <a href="https://datawebot.dev/">More apps on datawebot.dev</a>
+  <span aria-hidden="true">·</span>
+  <a href="mailto:hello@datawebot.com?subject=Amazon%20Ad%20Check">Get help</a>
+  <span aria-hidden="true">·</span>
+  <a href="https://www.datawebot.com/privacy">Privacy</a>
+  <span aria-hidden="true">·</span>
+  <a href="https://www.datawebot.com/terms">Terms</a>
 </footer>
 
 <script>
@@ -132,7 +145,7 @@ function route(){
 function showResult(html, example){
   screens.result.innerHTML = html;
   if (example) { const b = document.createElement('p'); b.className = 'examplenote';
-    b.textContent = 'Example result from saved Datawebot reads (' + example + '). It cost nothing and is not about your product.' + (serverKey ? '' : ' Add your own Datawebot key to check yours.');
+    b.textContent = 'Example result from saved Datawebot reads (' + example + '). It cost nothing and is not about your product.' + (serverKey ? '' : ' Sign in to check yours.');
     screens.result.prepend(b); }
   show('result');
   $$('.vtab').forEach(t => t.addEventListener('click', () => {
@@ -162,18 +175,77 @@ const keyInput = $('#dwkey');
 function visitorKey(){ return keyInput.value.trim(); }
 function authHeaders(extra){ const h = Object.assign({}, extra || {}); const k = visitorKey(); if (k) h.Authorization = 'Bearer ' + k; return h; }
 function keyChanged(){
+  setSigned(false);
   fieldError('#key-err', '');
   if ($('#keyremember').checked && visitorKey()) keyStore.set(visitorKey()); else keyStore.clear();
   $('#keynote').hidden = serverKey || !!visitorKey();
 }
-keyInput.value = keyStore.get();
 keyInput.addEventListener('input', keyChanged);
 $('#keyremember').addEventListener('change', keyChanged);
 $('#keyforget').addEventListener('click', () => { keyInput.value = ''; keyStore.clear(); keyChanged(); keyInput.focus(); });
+
+/* ---------- count the main steps: the step and the ad or link tag only, no cookie and nothing about you or your product */
+const qs = new URLSearchParams(location.search);
+const tags = {source: qs.get('utm_source') || undefined, campaign: qs.get('utm_campaign') || undefined};
+function count1(event){ fetch('/api/event', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(Object.assign({event}, tags)), keepalive: true}).catch(() => {}); }
+
+/* ---------- sign in with datawebot (OAuth with PKCE). Only on the hosted app: a copy on another address uses a pasted key */
+const APP = 'https://amazonadcheck.datawebot.dev', AUTH = 'https://mcp.datawebot.com';
+const CLIENT = APP + '/oauth-client.json', RETURN = APP + '/', RESOURCE = AUTH + '/mcp?ref=amazonadcheck';
+const canSignIn = location.origin === APP;
+const tab = {get(k){try{return sessionStorage.getItem(k)}catch(e){return null}}, set(k,v){try{sessionStorage.setItem(k,v);return true}catch(e){return false}}, del(k){try{sessionStorage.removeItem(k)}catch(e){}}};
+const b64 = a => btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const random = () => b64(crypto.getRandomValues(new Uint8Array(32)));
+function setSigned(on){
+  $('#signedin').hidden = !on; $('#signinbox').hidden = on || !canSignIn; $('#keydetails').hidden = on; $('#keydetails').open = !on && !canSignIn;
+  if (on) tab.set('dwb-signed', '1'); else tab.del('dwb-signed');
+}
+function askForKey(msg){
+  if (tab.get('dwb-signed')) { keyInput.value = ''; keyStore.clear(); msg = canSignIn ? 'Your sign-in has ended. Sign in again to run a check.' : msg; }
+  setSigned(false);
+  const err = $('#key-err'); (canSignIn ? $('#keybox') : $('#keydetails')).append(err); fieldError('#key-err', msg);
+  (canSignIn ? $('#signin') : keyInput).focus();
+}
+async function showCredits(){
+  if (!tab.get('dwb-signed') || !visitorKey()) return;
+  $('#signedtext').textContent = 'Signed in';
+  try { const r = await fetch('/api/credits', {headers: authHeaders()}); if (!r.ok) return; const j = await r.json();
+        if (typeof j.credits === 'number') $('#signedtext').textContent = 'Signed in · ' + j.credits.toLocaleString('en-US') + ' credits left'; } catch (e) {}
+}
+async function signIn(){
+  const verifier = random(), state = random();
+  const challenge = b64(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
+  if (!tab.set('dwb-signin', JSON.stringify({verifier, state, url: $('#url').value, kws: kwInputs.map(i => i.value), tags}))) {
+    askForKey('Your browser blocks storage for this page, so sign-in can’t finish. Allow it, or use a Datawebot key.'); return; }
+  count1('signin_started');
+  location.assign(AUTH + '/authorize?' + new URLSearchParams({response_type: 'code', client_id: CLIENT, redirect_uri: RETURN, code_challenge: challenge, code_challenge_method: 'S256', state, resource: RESOURCE}));
+}
+async function finishSignIn(){
+  if (!canSignIn || !qs.has('state')) return;
+  const saved = JSON.parse(tab.get('dwb-signin') || 'null'); tab.del('dwb-signin');
+  history.replaceState(null, '', '/');
+  if (saved) { Object.assign(tags, saved.tags); $('#url').value = saved.url || ''; (saved.kws || []).forEach((k, i) => { if (kwInputs[i]) kwInputs[i].value = k; }); estimate(); }
+  const fail = msg => { count1('signin_failed'); askForKey(msg); };
+  if (!saved || saved.state !== qs.get('state') || qs.get('iss') !== AUTH) return fail('That sign-in couldn’t be matched to this tab. Please sign in again.');
+  if (!qs.get('code')) return fail('Sign-in was cancelled. You can try again.');
+  try {
+    const r = await fetch(AUTH + '/token', {method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+      body: new URLSearchParams({grant_type: 'authorization_code', code: qs.get('code'), client_id: CLIENT, redirect_uri: RETURN, code_verifier: saved.verifier})});
+    const j = await r.json();
+    if (!r.ok || !/^dwb_/.test(j.access_token || '')) return fail('Sign-in didn’t finish. Please try again.');
+    keyInput.value = j.access_token; keyStore.set(j.access_token); setSigned(true); fieldError('#key-err', '');
+    $('#keynote').hidden = true; count1('signed_in'); showCredits();
+  } catch (e) { fail('Sign-in didn’t finish. Please try again.'); }
+}
+keyInput.value = keyStore.get();
+setSigned(!!(tab.get('dwb-signed') && visitorKey()));
+showCredits();
+$('#signin').addEventListener('click', signIn);
+$('#signout').addEventListener('click', () => { keyInput.value = ''; keyStore.clear(); setSigned(false); $('#keynote').hidden = serverKey; });
 function needKey(){
   if (serverKey || visitorKey()) return false;
-  fieldError('#key-err', 'Add your own Datawebot key (it starts with dwb_) to run a live check. The example checks below are free.');
-  keyInput.focus(); return true;
+  askForKey(canSignIn ? 'Sign in with your email to run a live check. The example checks below are free.' : 'Add your own Datawebot key (it starts with dwb_) to run a live check. The example checks below are free.');
+  return true;
 }
 fetch('/api/status').then(r => r.json()).then(s => {
   serverKey = !!s.key; hosted = !!s.hosted;
@@ -182,7 +254,7 @@ fetch('/api/status').then(r => r.json()).then(s => {
 function apiError(j){
   if (j.field === 'url') fieldError('#url-err', j.error);
   else if (j.field === 'keywords') fieldError('#kw-err', j.error);
-  else if (j.field === 'key') { $('#keybox').hidden = false; fieldError('#key-err', j.error); keyInput.focus(); }
+  else if (j.field === 'key') { $('#keybox').hidden = false; askForKey(j.error); }
   else return false;
   return true;
 }
@@ -244,7 +316,7 @@ fetch('/api/mvp/last').then(r => r.ok ? r.json() : null).then(j => {
   if (!j) return;
   const b = $('#lastbtn'); b.hidden = false; b.textContent = (hosted ? 'Example live check · ' : 'Last live check · ') + j.when;
   const example = hosted ? 'live check of ' + j.when : '';
-  b.onclick = () => showResult(j.html, example);
+  b.onclick = () => { if (hosted) count1('example_opened'); showResult(j.html, example); };
   if (!$('#url').value) { $('#url').value = j.url; j.keywords.forEach((k, i) => { if (kwInputs[i]) kwInputs[i].value = k; }); estimate(); }
   if (/^#(a|b|c)/.test(location.hash)) showResult(j.html, example);
 }).catch(() => {});
@@ -252,7 +324,7 @@ fetch('/api/mvp/last').then(r => r.ok ? r.json() : null).then(j => {
 $$('[data-saved]').forEach(b => b.addEventListener('click', async () => {
   b.disabled = true;
   try { const r = await fetch('/api/mvp/saved?name=' + b.dataset.saved); const j = await r.json();
-        if (!r.ok) throw new Error(j.error || 'Could not open the saved check'); showResult(j.html, j.label || b.textContent); }
+        if (!r.ok) throw new Error(j.error || 'Could not open the saved check'); count1('example_opened'); showResult(j.html, j.label || b.textContent); }
   catch (e) { $('#errmsg').textContent = e.message; show('error'); }
   b.disabled = false;
 }));
@@ -275,7 +347,7 @@ $('#form').addEventListener('submit', async ev => {
 
 /* ---------- progress */
 function track(job, url, kws){
-  show('progress');
+  show('progress'); $('#buy').hidden = true;
   $('#ptitle').textContent = 'Checking ' + (url.match(/[A-Z0-9]{10}/) || [url])[0] + ' on ' + kws.length + ' keyword' + (kws.length > 1 ? 's' : '');
   $('#psub').textContent = kws.map(k => '“' + k + '”').join(' · ');
   $('#log').innerHTML = ''; $('#wcount').textContent = '';
@@ -292,8 +364,9 @@ function track(job, url, kws){
     if (j.total) $('#wcount').textContent = '(' + j.done + ' of ' + j.total + ')';
     const pct = j.status === 'done' ? 100 : ph === 1 ? 8 + Math.min(20, (Date.now() - t0) / 3000) : ph === 2 ? 30 + 60 * (j.done || 0) / (j.total || 1) : 94;
     $('#pbar i').style.width = pct + '%'; $('#pbar').setAttribute('aria-valuenow', Math.round(pct));
-    if (j.status === 'done') { clearInterval(tick); setTimeout(() => { history.replaceState(null, '', '#a'); showResult(j.html); }, 500); return; }
-    if (j.status === 'error') { clearInterval(tick); $('#errmsg').textContent = j.error; show('error'); return; }
+    if (j.status === 'done') { clearInterval(tick); setTimeout(() => { history.replaceState(null, '', '#a'); showResult(j.html); showCredits(); }, 500); return; }
+    if (j.status === 'error' && j.field === 'key') { clearInterval(tick); show('start'); askForKey(j.error); return; }
+    if (j.status === 'error') { clearInterval(tick); $('#errmsg').textContent = j.error; if (j.buy_url) { $('#buy').href = j.buy_url; $('#buy').hidden = false; } show('error'); showCredits(); return; }
     setTimeout(poll, 1500);
   };
   poll();
@@ -302,6 +375,7 @@ function track(job, url, kws){
 $('#newcheck').addEventListener('click', () => { history.replaceState(null, '', location.pathname); show('start'); $('#url').focus(); });
 $('#errback').addEventListener('click', () => show('start'));
 estimate();
+if (qs.has('state')) finishSignIn(); else count1('opened');
 </script>
 </body>
 </html>
