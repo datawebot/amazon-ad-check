@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Amazon Ad Check</title>
+<title>Amazon Ad Check: free Amazon listing audit before you bid</title>
 <meta name="description" content="Free Amazon ad check: paste a product link and up to three keywords. It reads the live Amazon US search page and top free listings, then tells you whether to bid, test or fix the listing first.">
 <link rel="canonical" href="https://amazonadcheck.datawebot.dev/">
 <meta property="og:type" content="website">
@@ -16,6 +16,7 @@
 <meta name="twitter:description" content="Paste an Amazon US product link and up to three keywords. Get one action per keyword from the live search page: bid, test or fix the listing first.">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="mvp.css?v=1353">
+<link rel="stylesheet" href="landing.css?v=1">
 </head>
 <body>
 <header class="appbar"><div class="in">
@@ -27,11 +28,19 @@
 </div></header>
 
 <main class="wrap">
-  <section id="start" class="start">
+  <section id="start" class="start lp">
+   <div class="lp-hero">
+    <div class="lp-left">
     <div class="hero">
-      <div class="eyebrow">Before you pay for ads, check where you stand</div>
-      <h1>One product, up to three Amazon searches, one action each</h1>
-      <p>We read the live search page and the top free listings, compare your page with them, and tell you where paying for ads makes sense.</p>
+      <div class="eyebrow">Free Amazon listing audit · Amazon US</div>
+      <h1>Know which Amazon keywords are worth paying for, before you bid.</h1>
+      <p>Paste a product link and up to 3 keywords. We read the live search page and the top 10 free listings, then give each keyword one call: run ads, test a lower bid, or fix the page first.</p>
+      <ul class="lp-proof">
+        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>200 free credits, no card</li>
+        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>No Seller Central login</li>
+        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Answer in 2–5 minutes</li>
+      </ul>
+      <a class="btn lp-jump" href="#form">Run my free check</a>
     </div>
     <form id="form" class="formcard" novalidate>
       <label class="lbl" for="url">Product link or ASIN (Amazon US)</label>
@@ -78,16 +87,128 @@
       </div>
       <div class="formfoot">
         <span class="est" id="est">Up to <b>46 credits</b> · usually 2–5 minutes</span>
-        <button class="btn" type="submit" id="run">Run check</button>
+        <button class="btn" type="submit" id="run">Run my check</button>
       </div>
     </form>
     <p class="keynote" id="keynote" hidden>You’re in demo mode. The examples below are real saved Datawebot reads, free to open. Sign in above to check your own product.</p>
     <div class="saved">
-      <span class="mut">Or open an example check (saved reads, no credits):</span>
+      <span class="mut">Or open a full example check (saved reads, no credits):</span>
       <button class="chipbtn" type="button" data-saved="hydromate">HydroMATE · 2 Dec</button>
       <button class="chipbtn" type="button" data-saved="cetaphil">Cetaphil · 1 Dec</button>
       <button class="chipbtn" type="button" id="lastbtn" hidden>Last live check</button>
     </div>
+    </div>
+
+    <div class="lp-right">
+      <figure class="sim" id="sim" aria-labelledby="sim-cap">
+        <div class="sim-bar">
+          <span class="sim-live" aria-hidden="true"></span>
+          <span id="sim-cap">A real check, replayed · read on Amazon US, 2 Dec 2026</span>
+          <button class="ghost sm" type="button" id="sim-replay" hidden>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Replay</button>
+        </div>
+        <div class="sim-prod">
+          <img src="https://m.media-amazon.com/images/I/81Vl4zqD3bL._AC_SY300_SX300_QL70_FMwebp_.jpg" alt="" width="56" height="56" loading="eager">
+          <div><b>HydroMATE Electrolytes Powder Variety Pack, 90 Count</b>
+            <small>B0B6KQMXHS · 4.4★ · 12,503 reviews · 7 images · no A+</small></div>
+        </div>
+        <div class="sim-kws" role="tablist" aria-label="Keywords in this check" id="sim-kws"></div>
+        <div class="sim-stage" id="sim-stage" aria-live="polite">
+          <p class="sim-step" id="sim-step"></p>
+          <ol class="sim-grid" id="sim-grid" aria-hidden="true"></ol>
+          <div class="sim-leg" aria-hidden="true"><span><i class="k me"></i>This pack</span><span><i class="k oa"></i>Its brand, ad</span><span><i class="k ad"></i>Other brand, ad</span><span><i class="k og"></i>Other, free</span></div>
+          <p class="sim-spot" id="sim-spot"></p>
+          <div class="sim-cmp" id="sim-cmp"></div>
+          <div class="sim-verdict" id="sim-verdict"></div>
+        </div>
+        <div class="sim-sum" id="sim-sum" hidden></div>
+      </figure>
+    </div>
+   </div>
+
+   <section class="lp-sec lp-finds" aria-labelledby="finds-h">
+     <div class="eyebrow">From real checks</div>
+     <h2 id="finds-h">Three things a check found that a bid report won’t tell you</h2>
+     <ol class="finds">
+       <li>
+         <span class="fnum">Ad #1</span>
+         <div><h3>Paying for a spot you probably have for free</h3>
+         <p>Cetaphil’s face wash ran the #1 ad on “gentle face wash”. Amazon shows a listing once per page, and free slots #1, 6 and 7 were missing: its free spot was likely hidden behind its own ad.</p></div>
+       </li>
+       <li>
+         <span class="fnum">Free #2</span>
+         <div><h3>Buying your own brand name when shoppers already find you</h3>
+         <p>HydroMATE showed up free at #2 for “hydromate”. The call was <b class="act test">TEST</b>: lower the brand bid a little for 7 days and see if sales hold.</p></div>
+       </li>
+       <li>
+         <span class="fnum">8 of 9</span>
+         <div><h3>Sending paid clicks to a page weaker than the winners</h3>
+         <p>On a rival’s name, “liquid iv”, 8 of the 9 free winners had a Brand Story and all had 9 images. HydroMATE had none and 7. The call was <b class="act hold">HOLD</b>: fix the page before spending more there.</p></div>
+       </li>
+     </ol>
+   </section>
+
+   <section class="lp-sec lp-how" aria-labelledby="how-h">
+     <div class="eyebrow">How it works</div>
+     <h2 id="how-h">One product, three keywords, five minutes</h2>
+     <ol class="steps">
+       <li><b>1</b><h3>Paste a link and pick keywords</h3><p>Your brand name, a search shoppers use, and a rival’s name. Stuck? <i>Suggest keywords</i> reads Amazon’s search box for ideas.</p></li>
+       <li><b>2</b><h3>We read the live page 1</h3><p>Every ad and free slot for each keyword, then the product pages of the top 10 free listings: images, video, A+, reviews, rating.</p></li>
+       <li><b>3</b><h3>You get one call per keyword</h3><p>Plus a merged to-do list, where you sit on page 1, and a side-by-side with the winners, criterion by criterion.</p></li>
+     </ol>
+   </section>
+
+   <section class="lp-sec lp-calls" aria-labelledby="calls-h">
+     <div class="lp-split">
+       <div>
+         <div class="eyebrow">The six calls</div>
+         <h2 id="calls-h">Not a score. A decision you can act on today.</h2>
+         <p class="mut">Every product goes through the same written rules, in the open on GitHub. No machine learning, nothing tuned to one brand.</p>
+       </div>
+       <dl class="calls">
+         <div><dt><span class="act go"><b>GO</b></span></dt><dd>Your page is as strong as the winners and you’re not free on page 1. Run ads here.</dd></div>
+         <div><dt><span class="act test"><b>TEST</b></span></dt><dd>You already show up free, and you’re paying for an ad too. Lower the bid and watch sales.</dd></div>
+         <div><dt><span class="act skip"><b>SKIP</b></span></dt><dd>You show up free and don’t run an ad. No ad needed for now.</dd></div>
+         <div><dt><span class="act hold"><b>HOLD</b></span></dt><dd>You’re not free on page 1, and your page is weaker than the winners. Fix the page before running ads.</dd></div>
+         <div><dt><span class="act fix"><b>FIX</b></span></dt><dd>You’re free but weaker than the winners. Improve the page; ads can wait.</dd></div>
+         <div><dt><span class="act nyet"><b>NOT YET</b></span></dt><dd>Under 5 reviews, a rating under 3.5, fewer than 4 images or 3 bullets, or out of stock.</dd></div>
+       </dl>
+     </div>
+   </section>
+
+   <section class="lp-sec lp-price" aria-labelledby="price-h">
+     <div class="lp-split">
+       <div>
+         <div class="eyebrow">What it costs</div>
+         <h2 id="price-h">Your first checks are free</h2>
+         <p class="mut">Sign in with your email and get 200 free credits, no card. A full 3-keyword check uses up to 46, so that’s about 4 checks. Failed reads are never charged.</p>
+       </div>
+       <ul class="cost">
+         <li><span>Your product page</span><b>1 credit</b></li>
+         <li><span>Each keyword’s search page</span><b>5 credits</b></li>
+         <li><span>The winners’ pages, per keyword</span><b>up to 10</b></li>
+         <li class="tot"><span>3 keywords, all in</span><b>up to 46</b></li>
+       </ul>
+     </div>
+   </section>
+
+   <section class="lp-sec lp-faq" aria-labelledby="faq-h">
+     <div class="eyebrow">Questions</div>
+     <h2 id="faq-h">Before you run one</h2>
+     <div class="faq">
+       <details><summary>Do you need my Seller Central or Amazon Ads login?</summary><p>No. The check reads public Amazon US pages, the way a shopper sees them from a US delivery address. You can check any product, including a rival’s.</p></details>
+       <details><summary>How is this different from my ads report?</summary><p>Your ads report shows what you spent and what it sold. This shows the page 1 you’re bidding into: where you already sit for free, who else is paying, and whether your page holds up against the listings that win.</p></details>
+       <details><summary>Is it AI guessing?</summary><p>No. The call comes from written rules: a gap means at least 6 of the 10 free winners have something your page doesn’t. The code is open source, so you can read every rule.</p></details>
+       <details><summary>Which marketplaces?</summary><p>Amazon US only for now. Results can change with the time of day and the delivery address; in an overnight test of 122 reads, the call for each keyword stayed the same every time.</p></details>
+       <details><summary>Do you keep my product or keywords?</summary><p>Live checks aren’t saved on the server, and the page keeps your sign-in only in this browser tab.</p></details>
+     </div>
+   </section>
+
+   <section class="lp-cta" aria-labelledby="cta-h">
+     <h2 id="cta-h">Check your listing before your next bid.</h2>
+     <p>One product link, up to 3 keywords, one call each. Free to start.</p>
+     <button class="btn" type="button" id="lp-go">Run my free check</button>
+   </section>
   </section>
 
   <section id="progress" class="prog" hidden aria-live="polite">
@@ -119,7 +240,9 @@
   <a href="https://www.datawebot.com/privacy">Privacy</a>
   <span aria-hidden="true">·</span>
   <a href="https://www.datawebot.com/terms">Terms</a>
+  <p class="disclaim">Amazon Ad Check is not made by, affiliated with or endorsed by Amazon. Amazon is a trademark of Amazon.com, Inc. or its affiliates.</p>
 </footer>
+<script src="landing.js?v=1" defer></script>
 
 <script>
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
