@@ -205,6 +205,7 @@ PREADCHECK_AI=0 bun start
 | `src/py.ts` | Number and date formatting, kept identical to the first (Python) version |
 | `public/index.html` | The app page: form, progress, results |
 | `public/mvp.css` | Styles |
+| `public/landing.css`, `public/landing.js` | The landing page around the form, and the replay of the saved HydroMATE check in its hero |
 | `test/` | `bun test`: the saved checks still render exactly as the Python version did; hosted mode, keys and limits |
 | `Dockerfile` | The hosted image (`HOSTED=1`, port 8080, non-root) |
 
