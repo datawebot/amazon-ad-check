@@ -63,7 +63,8 @@ Every product goes through the same written rules, in `src/rules.ts`. There is n
 **<https://amazonadcheck.datawebot.dev>**
 
 - **Demo, free.** Without a key, the page opens the example checks: real saved Datawebot reads, run through today's rules at 0 credits. Each example says so at the top.
-- **Sign in with your email, live results.** On amazonadcheck.datawebot.dev, **Continue with email** signs you in with Datawebot (OAuth with PKCE) and runs checks on your own credits. The key it gets lasts a day and stays in the browser tab, like a pasted one. Copies on another address use a pasted key.
+- **Sign in with your email, live results.** On amazonadcheck.datawebot.dev, **Continue with email** signs you in with Datawebot (OAuth with PKCE) and runs checks on your own credits. The key it gets lasts a day and stays in the browser tab, like a pasted one. The sign-in itself lasts 30 days: the server keeps Datawebot's refresh token in an `HttpOnly` cookie for `/api/auth` only (the page's scripts never see it) and swaps it for a fresh key on the next visit (`src/history.ts`). **Sign out** forgets it. Copies on another address use a pasted key.
+- **Your reports.** Every live check run with your own key or sign-in is saved to your Datawebot account (`/v1/app-reports`), listed under **Your reports**, and can be reopened free or deleted. Datawebot keeps a report 90 days. A sign-in from this app can only see this app's reports. If the save fails, the check still shows.
 - **Your own key, live results.** Paste your own Datawebot key (`dwb_...`, get one at [datawebot.com](https://www.datawebot.com)) to check your own product on your own credits.
   - The page sends the key only with your own live requests, in the `Authorization` header, over HTTPS.
   - The server uses it only for that check's calls to `api.datawebot.com`. It never logs it, stores it, or puts it in a result.
@@ -205,6 +206,7 @@ PREADCHECK_AI=0 bun start
 | `src/py.ts` | Number and date formatting, kept identical to the first (Python) version |
 | `public/index.html` | The app page: form, progress, results |
 | `public/mvp.css` | Styles |
+| `src/history.ts` | Saved reports in the visitor's Datawebot account, and the 30-day sign-in (refresh token in an HttpOnly cookie) |
 | `public/landing.css`, `public/landing.js` | The landing page around the form, and the replay of the saved HydroMATE check in its hero |
 | `test/` | `bun test`: the saved checks still render exactly as the Python version did; hosted mode, keys and limits |
 | `Dockerfile` | The hosted image (`HOSTED=1`, port 8080, non-root) |

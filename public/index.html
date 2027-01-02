@@ -16,13 +16,14 @@
 <meta name="twitter:description" content="Paste an Amazon US product link and up to three keywords. Get one action per keyword from the live search page: bid, test or fix the listing first.">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="mvp.css?v=1353">
-<link rel="stylesheet" href="landing.css?v=2">
+<link rel="stylesheet" href="landing.css?v=3">
 </head>
 <body>
 <header class="appbar"><div class="in">
   <div class="logo"><i>A</i>Amazon Ad Check</div>
   <span class="daytag">Day 1 check</span>
   <span class="spacer"></span>
+  <button class="ghost" id="myreports" type="button" hidden>Your reports</button>
   <button class="ghost" id="newcheck" type="button" hidden>
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New check</button>
 </div></header>
@@ -97,6 +98,13 @@
       <button class="chipbtn" type="button" data-saved="cetaphil">Cetaphil · 1 Dec</button>
       <button class="chipbtn" type="button" id="lastbtn" hidden>Last live check</button>
     </div>
+    <section class="history" id="history" hidden aria-labelledby="hist-h">
+      <div class="hist-head"><h2 id="hist-h">Your reports</h2><span class="mut">Kept in your Datawebot account for 90 days. Opening one is free.</span></div>
+      <p class="mut" id="hist-empty" hidden>No saved reports yet. Every check you run while signed in is saved here.</p>
+      <p class="err" id="hist-err" hidden></p>
+      <ol class="hist" id="hist-list"></ol>
+      <button class="ghost sm" type="button" id="hist-more" hidden>Show more</button>
+    </section>
     </div>
 
     <div class="lp-right">
@@ -282,8 +290,16 @@ function route(){
   }
   window.scrollTo({top: 0, behavior: 'instant'});
 }
-function showResult(html, example){
+function showResult(html, example, note){
   screens.result.innerHTML = html;
+  if (note) { const b = document.createElement('p'); b.className = 'examplenote savednote';
+    if (note === 'saved') b.textContent = 'Saved to Your reports. You can reopen it free for 90 days.';
+    else { b.append('Saved report from ' + note.when + '. Amazon’s page may have changed since. ');
+      const again = document.createElement('button'); again.type = 'button'; again.className = 'ghost sm'; again.textContent = 'Check again with today’s page';
+      again.addEventListener('click', () => { $('#url').value = note.url || ''; kwInputs.forEach((i, n) => i.value = (note.keywords || [])[n] || '');
+        estimate(); history.replaceState(null, '', location.pathname); show('start'); $('#form').scrollIntoView({block: 'start'}); $('#run').focus(); });
+      b.append(again); }
+    screens.result.prepend(b); }
   if (example) { const b = document.createElement('p'); b.className = 'examplenote';
     b.textContent = 'Example result from saved Datawebot reads (' + example + '). It cost nothing and is not about your product.' + (serverKey ? '' : ' Sign in to check yours.');
     screens.result.prepend(b); }
@@ -321,6 +337,7 @@ function keyChanged(){
   $('#keynote').hidden = serverKey || !!visitorKey();
 }
 keyInput.addEventListener('input', keyChanged);
+keyInput.addEventListener('change', () => loadHistory());
 $('#keyremember').addEventListener('change', keyChanged);
 $('#keyforget').addEventListener('click', () => { keyInput.value = ''; keyStore.clear(); keyChanged(); keyInput.focus(); });
 
@@ -336,11 +353,33 @@ const canSignIn = location.origin === APP;
 const tab = {get(k){try{return sessionStorage.getItem(k)}catch(e){return null}}, set(k,v){try{sessionStorage.setItem(k,v);return true}catch(e){return false}}, del(k){try{sessionStorage.removeItem(k)}catch(e){}}};
 const b64 = a => btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const random = () => b64(crypto.getRandomValues(new Uint8Array(32)));
+const PAGE_HEADERS = {'Content-Type': 'application/json', 'X-Requested-With': 'amazonadcheck'};
 function setSigned(on){
   $('#signedin').hidden = !on; $('#signinbox').hidden = on || !canSignIn; $('#keydetails').hidden = on; $('#keydetails').open = !on && !canSignIn;
   if (on) tab.set('dwb-signed', '1'); else tab.del('dwb-signed');
+  $('#myreports').hidden = !on; if (on) loadHistory(); else { $('#history').hidden = true; $('#hist-list').innerHTML = ''; }
+}
+/* A sign-in lasts 30 days: the server keeps the refresh token in an HttpOnly cookie and swaps it for a fresh 24-hour key. */
+let renewing = null;
+function renewSignIn(){
+  if (!canSignIn) return Promise.resolve(false);
+  renewing = renewing || fetch('/api/auth/refresh', {method: 'POST', headers: PAGE_HEADERS}).then(r => r.ok ? r.json() : null).then(j => {
+    if (!j || !/^dwb_/.test(j.access_token || '')) return false;
+    keyInput.value = j.access_token; keyStore.set(j.access_token); setSigned(true); fieldError('#key-err', '');
+    $('#keynote').hidden = true; showCredits(); return true;
+  }).catch(() => false).finally(() => { setTimeout(() => { renewing = null; }, 0); });
+  return renewing;
 }
 function askForKey(msg){
+  // a key from the sign-in ended: try the lasting sign-in once before asking again
+  if (canSignIn && tab.get('dwb-signed') && Date.now() - (askForKey.tried || 0) > 60000) {
+    askForKey.tried = Date.now();
+    renewSignIn().then(ok => { if (ok) fieldError('#key-err', ''); else askForKeyNow(msg); });
+    return;
+  }
+  askForKeyNow(msg);
+}
+function askForKeyNow(msg){
   if (tab.get('dwb-signed')) { keyInput.value = ''; keyStore.clear(); msg = canSignIn ? 'Your sign-in has ended. Sign in again to run a check.' : msg; }
   setSigned(false);
   const err = $('#key-err'); (canSignIn ? $('#keybox') : $('#keydetails')).append(err); fieldError('#key-err', msg);
@@ -369,8 +408,7 @@ async function finishSignIn(){
   if (!saved || saved.state !== qs.get('state') || qs.get('iss') !== AUTH) return fail('That sign-in couldn’t be matched to this tab. Please sign in again.');
   if (!qs.get('code')) return fail('Sign-in was cancelled. You can try again.');
   try {
-    const r = await fetch(AUTH + '/token', {method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'},
-      body: new URLSearchParams({grant_type: 'authorization_code', code: qs.get('code'), client_id: CLIENT, redirect_uri: RETURN, code_verifier: saved.verifier})});
+    const r = await fetch('/api/auth/token', {method: 'POST', headers: PAGE_HEADERS, body: JSON.stringify({code: qs.get('code'), verifier: saved.verifier})});
     const j = await r.json();
     if (!r.ok || !/^dwb_/.test(j.access_token || '')) return fail('Sign-in didn’t finish. Please try again.');
     keyInput.value = j.access_token; keyStore.set(j.access_token); setSigned(true); fieldError('#key-err', '');
@@ -379,9 +417,12 @@ async function finishSignIn(){
 }
 keyInput.value = keyStore.get();
 setSigned(!!(tab.get('dwb-signed') && visitorKey()));
+if (visitorKey() && !tab.get('dwb-signed')) loadHistory();
 showCredits();
 $('#signin').addEventListener('click', signIn);
-$('#signout').addEventListener('click', () => { keyInput.value = ''; keyStore.clear(); setSigned(false); $('#keynote').hidden = serverKey; });
+$('#signout').addEventListener('click', () => { keyInput.value = ''; keyStore.clear(); setSigned(false); $('#keynote').hidden = serverKey;
+  if (canSignIn) fetch('/api/auth/signout', {method: 'POST', headers: PAGE_HEADERS}).catch(() => {}); });
+if (canSignIn && !visitorKey() && !qs.has('state')) renewSignIn();
 function needKey(){
   if (serverKey || visitorKey()) return false;
   askForKey(canSignIn ? 'Sign in with your email to run a live check. The example checks below are free.' : 'Add your own Datawebot key (it starts with dwb_) to run a live check. The example checks below are free.');
@@ -504,13 +545,66 @@ function track(job, url, kws){
     if (j.total) $('#wcount').textContent = '(' + j.done + ' of ' + j.total + ')';
     const pct = j.status === 'done' ? 100 : ph === 1 ? 8 + Math.min(20, (Date.now() - t0) / 3000) : ph === 2 ? 30 + 60 * (j.done || 0) / (j.total || 1) : 94;
     $('#pbar i').style.width = pct + '%'; $('#pbar').setAttribute('aria-valuenow', Math.round(pct));
-    if (j.status === 'done') { clearInterval(tick); setTimeout(() => { history.replaceState(null, '', '#a'); showResult(j.html); showCredits(); }, 500); return; }
+    if (j.status === 'done') { clearInterval(tick); setTimeout(() => { history.replaceState(null, '', '#a'); showResult(j.html, '', j.report_id ? 'saved' : ''); showCredits(); loadHistory(); }, 500); return; }
     if (j.status === 'error' && j.field === 'key') { clearInterval(tick); show('start'); askForKey(j.error); return; }
     if (j.status === 'error') { clearInterval(tick); $('#errmsg').textContent = j.error; if (j.buy_url) { $('#buy').href = j.buy_url; $('#buy').hidden = false; } show('error'); showCredits(); return; }
     setTimeout(poll, 1500);
   };
   poll();
 }
+
+/* ---------- your saved reports (kept by Datawebot, 90 days; opening one is free) */
+const ACTS = {notyet: ['nyet', 'NOT YET'], hold: ['hold', 'HOLD'], fix: ['fix', 'FIX'], go: ['go', 'GO'], test: ['test', 'TEST'], skip: ['skip', 'SKIP']};
+const shortDate = iso => { try { return new Date(iso).toLocaleDateString('en-US', {day: 'numeric', month: 'short', year: 'numeric'}); } catch (e) { return ''; } };
+let histCursor = null;
+async function loadHistory(more){
+  if (!visitorKey()) return;
+  const list = $('#hist-list');
+  try {
+    const r = await fetch('/api/reports' + (more && histCursor ? '?cursor=' + encodeURIComponent(histCursor) : ''), {headers: authHeaders()});
+    const j = await r.json();
+    $('#history').hidden = false;
+    if (!r.ok) { if (r.status === 401) { askForKey(j.error); return; } fieldError('#hist-err', j.error || 'Couldn’t load your reports.'); return; }
+    fieldError('#hist-err', ''); $('#myreports').hidden = false;
+    if (!more) list.innerHTML = '';
+    j.reports.forEach(rep => list.appendChild(histItem(rep)));
+    histCursor = j.next_cursor; $('#hist-more').hidden = !histCursor;
+    $('#hist-empty').hidden = list.children.length > 0;
+  } catch (e) { $('#history').hidden = false; fieldError('#hist-err', 'Couldn’t load your reports.'); }
+}
+function histItem(rep){
+  const li = document.createElement('li'); li.className = 'hitem';
+  const main = document.createElement('div'); main.className = 'hmain';
+  const t = document.createElement('b'); t.textContent = rep.title; main.append(t);
+  const sub = document.createElement('span'); sub.className = 'mut'; sub.textContent = [shortDate(rep.created_at), rep.subtitle].filter(Boolean).join(' · '); main.append(sub);
+  const acts = document.createElement('div'); acts.className = 'hacts';
+  Object.entries((rep.summary || {}).counts || {}).forEach(([a, n]) => { if (!n || !ACTS[a]) return;
+    const s = document.createElement('span'); s.className = 'act ' + ACTS[a][0]; const b = document.createElement('b'); b.textContent = ACTS[a][1]; s.append(b, ' ' + n); acts.append(s); });
+  main.append(acts);
+  const open = document.createElement('button'); open.type = 'button'; open.className = 'btn sm'; open.textContent = 'Open';
+  open.addEventListener('click', () => openReport(rep, open));
+  const del = document.createElement('button'); del.type = 'button'; del.className = 'ghost sm'; del.textContent = 'Delete';
+  del.setAttribute('aria-label', 'Delete the report for ' + rep.title);
+  del.addEventListener('click', async () => {
+    if (!confirm('Delete this report? It can’t be brought back.')) return;
+    del.disabled = true;
+    const r = await fetch('/api/reports/' + rep.id + '/delete', {method: 'POST', headers: authHeaders()}).catch(() => null);
+    if (r && r.ok) { li.remove(); $('#hist-empty').hidden = $('#hist-list').children.length > 0; } else { del.disabled = false; fieldError('#hist-err', 'Couldn’t delete that report. Try again.'); }
+  });
+  li.append(main, open, del);
+  return li;
+}
+async function openReport(rep, btn){
+  btn.disabled = true;
+  try { const r = await fetch('/api/reports/' + rep.id, {headers: authHeaders()}); const j = await r.json();
+        if (!r.ok) throw new Error(j.error || 'Couldn’t open that report.');
+        count1('report_opened'); history.replaceState(null, '', '#a');
+        showResult(j.html, '', {when: shortDate(j.created_at), url: j.url, keywords: j.keywords}); }
+  catch (e) { fieldError('#hist-err', e.message); }
+  btn.disabled = false;
+}
+$('#hist-more').addEventListener('click', () => loadHistory(true));
+$('#myreports').addEventListener('click', () => { history.replaceState(null, '', location.pathname); show('start'); $('#history').scrollIntoView({block: 'start'}); });
 
 $('#newcheck').addEventListener('click', () => { history.replaceState(null, '', location.pathname); show('start'); $('#url').focus(); });
 $('#errback').addEventListener('click', () => show('start'));
