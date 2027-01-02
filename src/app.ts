@@ -21,9 +21,10 @@ import { type Json, errText, round, strip } from "./py.ts";
 import { render, whenWib } from "./render.ts";
 import { InputError, parseTarget } from "./rules.ts";
 import { suggestKeywords } from "./suggest.ts";
+import { APP_SLUG, finishSignIn, refreshSignIn, reportsCall, saveReport, signOut } from "./history.ts";
 
 type Job = { status: "running" | "done" | "error"; steps: { msg: string; t: number }[]; phase: number; done?: number | null; total?: number;
-  html?: string; credits?: number; seconds?: number; error?: string; buy_url?: string; field?: string };
+  html?: string; credits?: number; seconds?: number; error?: string; buy_url?: string; field?: string; report_id?: string | null };
 type ServeStatic = (o: { root: string }) => MiddlewareHandler;
 
 export const GET_KEY = "https://www.datawebot.com";
@@ -33,7 +34,7 @@ const KEY_ENDED = "Datawebot didn’t accept this key. It may have expired: sign
 export const NEED_KEY = `Add your own Datawebot key (it starts with dwb_), or sign in with your email, to run a live check. Get a key at ${GET_KEY}. The example checks below are free.`;
 
 /** The steps we count. One log line each: the step and the campaign tag, never an email, key, product, keyword or IP. */
-const EVENTS = new Set(["opened", "example_opened", "signin_started", "signed_in", "signin_failed"]);
+const EVENTS = new Set(["opened", "example_opened", "signin_started", "signed_in", "signin_failed", "report_opened"]);
 const tag = (v: unknown) => (typeof v === "string" && /^[\w.-]{1,60}$/.test(v) ? v : undefined);
 const logEvent = (event: string, more: Json = {}) => { if (hosted()) console.log(JSON.stringify({ app: "amazon-ad-check", event, ...more })); };
 
@@ -94,7 +95,7 @@ export function createApp(serveStatic: ServeStatic) {
   const apiLimit = rateLimiter(LIMITS.apiMax, LIMITS.apiWindowMs);
 
   /** One live Day 1 check. Failures go to the page as text, never the key. */
-  async function work(id: string, target: string, keywords: string[], key: string) {
+  async function work(id: string, target: string, keywords: string[], key: string, visitor: boolean) {
     const { job, t0 } = jobs.get(id)!;
     const step = (msg: string | null, o: { phase?: number; done?: number; total?: number } = {}) => {
       if (msg) job.steps.push({ msg: scrub(msg, key), t: round((Date.now() - t0) / 1000) });
@@ -106,6 +107,8 @@ export function createApp(serveStatic: ServeStatic) {
       const res = await runCheck(target, keywords, new LiveFetcher(key), step, !hosted());
       job.html = render(res);
       [job.credits, job.seconds] = [res.credits, res.seconds];
+      // the visitor's own key: keep the report in their Datawebot account. A failed save never fails the check.
+      if (visitor) job.report_id = await saveReport(key, res);
       step(`Done in ${res.seconds} s · ${res.credits} credits`, { phase: 3 });
       job.status = "done";
       logEvent("check_finished", { keywords: keywords.length, advised: (res.keywords as Json[]).length, credits: res.credits, seconds: res.seconds });
@@ -246,10 +249,45 @@ export function createApp(serveStatic: ServeStatic) {
       for (const [jid, j] of jobs) if (j.job.status !== "running" && now - j.t0 > LIMITS.jobTtlMs) jobs.delete(jid);
       const id = randomUUID().replaceAll("-", "");
       jobs.set(id, { job: { status: "running", steps: [], phase: 1 }, t0: now });
-      void work(id, target, kws, key);
+      void work(id, target, kws, key, Boolean(c.req.header("authorization")));
       return c.json({ job: id });
     });
   });
+
+  // Lasting sign-in (history.ts). The custom header keeps these to the page's own scripts: a form on another site can't set it.
+  const fromPage = (c: Context) => c.req.header("x-requested-with") === "amazonadcheck";
+  app.use("/api/auth/*", async (c, next) => (fromPage(c) ? next() : c.json({ error: "forbidden" }, 403)));
+  app.post("/api/auth/token", finishSignIn);
+  app.post("/api/auth/refresh", refreshSignIn);
+  app.post("/api/auth/signout", signOut);
+
+  // Saved reports in the visitor's Datawebot account (history.ts). Reading them costs no credits.
+  const REPORT_ID = /^[a-f0-9-]{36}$/;
+  const passError = (c: Context, r: { status: number; body: Json }) => c.json({ error: r.status === 401 ? KEY_ENDED
+    : r.status === 404 ? "That report isn’t in your account any more." : r.status === 503 ? "Saved reports aren’t available yet."
+    : "Couldn’t reach your saved reports just now.", ...(r.status === 401 ? { field: "key" } : {}) }, r.status === 401 || r.status === 404 ? r.status : 502);
+  app.get("/api/reports", (c) => withKey(c, async (key) => {
+    const cursor = c.req.query("cursor") ?? "";
+    const q = new URLSearchParams({ app: APP_SLUG, page_size: "20", ...(/^[A-Za-z0-9+/]{1,200}$/.test(cursor) ? { cursor } : {}) });
+    const r = await reportsCall(key, `?${q}`);
+    if (r.status !== 200) return passError(c, r);
+    return c.json({ reports: r.body.reports ?? [], next_cursor: r.body.next_cursor ?? null });
+  }));
+  app.get("/api/reports/:id", (c) => withKey(c, async (key) => {
+    const id = c.req.param("id");
+    if (!REPORT_ID.test(id)) return c.json({ error: "unknown report" }, 404);
+    const r = await reportsCall(key, `/${id}`);
+    if (r.status !== 200) return passError(c, r);
+    const res = r.body.report as Json;
+    return c.json({ html: render(res), title: r.body.title, created_at: r.body.created_at, url: res.url,
+      keywords: ((res.keywords ?? []) as Json[]).map((k) => k.kw) });
+  }));
+  app.post("/api/reports/:id/delete", (c) => withKey(c, async (key) => {
+    const id = c.req.param("id");
+    if (!REPORT_ID.test(id)) return c.json({ error: "unknown report" }, 404);
+    const r = await reportsCall(key, `/${id}/delete`, "POST");
+    return r.status === 200 ? c.json({ deleted: true }) : passError(c, r);
+  }));
 
   app.all("/api/*", (c) => c.json({ error: "not found" }, 404));
   app.onError((err, c) => {
